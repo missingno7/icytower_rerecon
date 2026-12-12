@@ -1,8 +1,8 @@
 # Icy Tower 1.5.1: portable SDL3 build
 
-Branch `portable-sdl3` is a modern source port of the frozen matching reconstruction
-(`main` @ `70ece2a`). The game's rules, physics, RNG, replays and 50 Hz timing are the
-reconstruction's. Replays are verified identical to the frozen build.
+Version 1.1 of `portable-sdl3` follows the historical reconstruction at `d9f72e3`.
+It preserves the 50 Hz game simulation and replay format. See the [release notes](packaging/NOTES.md)
+and [verification scope](docs/port/BASELINE.md).
 
 Platform, rendering, input, audio and files are new:
 
@@ -21,7 +21,7 @@ Platform, rendering, input, audio and files are new:
 | [docs/port/BASELINE.md](docs/port/BASELINE.md) | provenance and the reference build |
 
 This branch makes no matching claims. `recovery.json`, `FREEZE.md` and `tools/verify.py`
-describe the frozen commit, not these sources.
+here describe the original fork point at `70ece2a`.
 
 ## Build
 
@@ -31,8 +31,8 @@ Requirements:
 - a C compiler (MinGW-w64 gcc 12 tested on Windows, gcc 15 on Linux);
 - Python 3.10+ for the helper scripts.
 
-SDL3 3.4.16 is downloaded once, pinned by sha256; the vendored libogg/libvorbis are in
-`port/xiph`.
+SDL3 3.4.16 is downloaded once, pinned by sha256; the vendored libogg/libvorbis sources are in
+`third_party/`.
 
 ```
 python tools/port/build.py                  # -> build/port/release/icytower(.exe)

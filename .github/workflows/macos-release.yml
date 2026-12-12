@@ -26,13 +26,11 @@ permissions:
 
 jobs:
   macos:
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0   # tags, for the version in the archive name
 
       - name: Configure (universal arm64 + x86_64)
         run: >
@@ -50,7 +48,7 @@ jobs:
 
       - name: Unit tests (arm64)
         run: |
-          for t in test_x87 test_sound test_files test_logg; do ./build/mac/$t; done
+          for t in test_x87 test_pose test_sound test_files test_logg; do ./build/mac/$t; done
 
       - name: Replay determinism (arm64)
         run: python3 tools/port/ci_replay_check.py build/mac/icytower --jobs 3
@@ -72,7 +70,12 @@ jobs:
       - name: Package
         run: |
           set -e
-          version="${TAG:-$(git describe --tags --abbrev=0 2>/dev/null || echo dev)}"
+          version="v$(sed -n 's/^CMAKE_PROJECT_VERSION:STATIC=//p' build/mac/CMakeCache.txt)"
+          test "$version" != v
+          if [ -n "$TAG" ] && [ "$TAG" != "$version" ]; then
+            echo "Tag $TAG disagrees with CMake version $version"
+            exit 1
+          fi
           name="IcyTower-port-$version-macos-universal"
           app="dist/$name/IcyTower.app"
           mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "dist/$name/licenses"

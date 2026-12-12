@@ -6,7 +6,7 @@ Screenshots alone never prove equivalence here. Equivalence is established at th
 - gameplay against the frozen reference build, compared through the historical replay checker;
 - the simulation against every presentation setting.
 
-`docs/port/BASELINE.md` explains the reference build `build/oracle-ref/icytower-ref.exe`.
+`docs/port/BASELINE.md` explains the reference build `build/oracle-ref/icytower-d9f72e3.exe`.
 It is an ordinary link of the frozen sources, never the original game. Game assets are not tracked:
 the installed game (data, characters, the original executable used only as the matching
 oracle, and the recorded replays in `profiles/MissingNO/replays/`) lives in ignored `assets/`.
@@ -46,6 +46,7 @@ Current result: `8555/8555 records identical`.
 | test | checks |
 |---|---|
 | `test_x87` | the software x87 emulator against the real FPU. By default 57.6M cases with 0 mismatches; hosts without x87 check the recorded vectors instead (see `X87.md`) |
+| `test_pose` | shared pose selection, idle boundaries, edge and fall priority, walk reset, facing and rotation |
 | `test_sound` | mixer, voices, `voice_get_position`, master gain (133 checks) |
 | `test_logg` | Ogg Vorbis loading through the game's loader (23 checks) |
 | `test_files` | user and asset roots, write redirection, directory listings |
@@ -62,7 +63,7 @@ a replay headlessly and prints XML covering:
 - key counts;
 - the anti-cheat timing table.
 
-The checker runs on both builds and the complete outputs are compared:
+The checker compares the complete outputs of the port and the `d9f72e3` source build.
 
 ```
 python tools/port/replay_check.py build/oracle-ref/replays build/port/synth-a build/port/synth-b \
@@ -82,8 +83,13 @@ The corpus:
   also randomises floor size, speed, gravity and rejump.
 
 Current result: **310 identical, 0 different**. Three synthetic replays never end on either
-build: the player keeps bouncing and the checker has no time limit. These are reported as
-"endless on both", not as failures.
+build: the player keeps bouncing and the checker has no time limit. The checker recognizes the three inputs by SHA-256 and reports their
+mutual timeouts separately. Other timeouts fail the run. The three excluded recordings are
+`synth_11_0071`, `synth_12_0021` and `synth_12_0123`.
+
+CI uses the earlier independent expectations in `tests/port/replays/expected.txt`.
+Run `python tools/port/ci_replay_check.py build/port/release/icytower.exe --jobs 4` to
+regenerate the synthetic inputs and check the 297 terminating cases without game data.
 
 This check needs exact floating point. Plain SSE arithmetic failed 7 of the 13 real replays,
 because the checksum folds in floating-point timings, and diverged on synthetic ones. The x87
@@ -103,7 +109,7 @@ make -C build/port/linux -j icytower
 Save the reference outputs with `replay_check.py --save DIR` on Windows and compare each file
 from the `<itrcheck_results` element onwards. Line endings differ.
 
-Result: **310/310 identical** on Linux x86-64. That build compiles without x87 code, so
+The earlier v1.0 test recorded **310/310 identical** on Linux x86-64. That build compiles without x87 code, so
 this also checks the emulator end to end.
 
 ## 4. Render-rate independence (`render_rate_test.py`)
@@ -171,6 +177,23 @@ display as 3840x2160 with scale 1.50, whereas a DPI-unaware process sees 2560x14
 renders into physical pixels and is not stretched by the OS. On Windows, SDL3 measures window
 sizes in pixels (density 1.0). On macOS and Wayland they are points with density 2.0, and the
 renderer then uses the larger drawable automatically.
+
+## Stage a release candidate
+
+After verification on Windows, run from the project root with MinGW's `strip` on PATH
+
+```powershell
+python tools/port/android.py --release --no-game-data
+python tools/port/package.py
+```
+
+The packager reads the CMake version, checks the Windows architecture and Android
+package metadata, rejects packaged Android assets and stages the Windows ZIP, APK and
+notes in `build/release/v<version>/`. Build both from the same revision. Check the APK
+signature against the previous release before offering an in-place update.
+The Linux and macOS workflows produce additional archives on branch pushes.
+Check the commit in each archive's `BUILD.txt` before combining them with the local files.
+Staging alone creates no Git tag or GitHub release.
 
 ## Before committing
 

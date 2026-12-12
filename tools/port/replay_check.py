@@ -8,16 +8,25 @@ the anti-cheat timing table).  The reference executable is the ordinary link
 of the frozen sources (docs/port/BASELINE.md); it is never the original game.
 
     python tools/port/replay_check.py REPLAY_OR_DIR [...]
-        [--ref build/oracle-ref/icytower-ref.exe]
+        [--ref build/oracle-ref/icytower-d9f72e3.exe]
         [--port build/port/release/icytower.exe]
         [--jobs N] [--timeout SEC] [--save DIR] [--quiet]
 
-Exit status 0 when every replay produced identical output on both builds.
+Allow mutual timeouts only for the three known endless synthetic recordings.
 """
-import argparse, concurrent.futures, os, subprocess, sys, tempfile
+import argparse, concurrent.futures, hashlib, os, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+# These fixed-seed inputs never scroll the tower. An unrelated double timeout
+# (including an overly short test timeout) must still fail the run.
+KNOWN_ENDLESS = {
+    'c5b7365d37620640f24d3022655d80afe915c7686b0f5a5438c60979f3fdbd15',  # synth_11_0071
+    'a675503cb349dd8ce8934905b37ad25d033acbdd02b185d5c338c51162575024',  # synth_12_0021
+    '36387858a0a5699ea7ae8f5152b61039ee3d0179843722d4e1e4bb50bcbdc14b',  # synth_12_0123
+}
 
 
 def find_port_exe():
@@ -66,14 +75,20 @@ def first_diff(a, b):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('replays', nargs='+')
-    ap.add_argument('--ref', default=str(ROOT / 'build/oracle-ref/icytower-ref.exe'))
+    ap.add_argument('--ref', default=str(ROOT / 'build/oracle-ref/icytower-d9f72e3.exe'))
     ap.add_argument('--port', default=None)
     ap.add_argument('--jobs', type=int, default=os.cpu_count() or 4)
     ap.add_argument('--timeout', type=float, default=120)
     ap.add_argument('--save', default=None, help='write both XML outputs here')
     ap.add_argument('--quiet', action='store_true')
     a = ap.parse_args()
-    ref, port = Path(a.ref), Path(a.port) if a.port else find_port_exe()
+    ref = Path(a.ref).resolve()
+    port = Path(a.port).resolve() if a.port else find_port_exe()
+    for exe in (ref, port):
+        if not exe.is_file():
+            sys.exit(f'Missing executable: {exe}. See docs/port/BASELINE.md')
+    if ref.samefile(port):
+        sys.exit('Reference and port must be distinct executables')
     files = collect(a.replays)
     if not files:
         sys.exit('no replay files')
@@ -94,7 +109,8 @@ def main():
         if save:
             if xr: (save / (f.stem + '.ref.xml')).write_text(xr, encoding='latin-1')
             if xp: (save / (f.stem + '.port.xml')).write_text(xp, encoding='latin-1')
-        if er == 'timeout' and ep == 'timeout':
+        if (er == 'timeout' and ep == 'timeout' and
+                hashlib.sha256(f.read_bytes()).hexdigest() in KNOWN_ENDLESS):
             # the input never ends the game (e.g. the player never climbs, so
             # the tower never scrolls): both builds agree, but nothing to compare
             return f, 'HANG', 'both builds still running at the timeout'

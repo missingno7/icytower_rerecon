@@ -1,50 +1,40 @@
-# portable-sdl3: provenance and Phase 0 baseline
+# Reference builds for the SDL3 port
 
-`portable-sdl3` is a modern source port derived from the frozen matching
-reconstruction. It is not a matching build and makes no matching claims.
-
-| item | value |
+| Revision | Scope |
 |---|---|
-| branch point (frozen `main`) | `70ece2aaf6ff79f52165e38fa3c346160a7e298d` "Oracle freeze: equivalence tier applied; play v21 and draw_frame N2 published as EQUIVALENT" |
-| frozen claim | 253 game functions in 25 units: 251 `FUNCTION_MATCH`, `play` and `draw_frame` `EQUIVALENT` (see `FREEZE.md`) |
-| recorded on | 2026-09-28 |
+| `70ece2a` | Original fork point and v1.0 reference. 251 strict functions, two bounded equivalence results. The historical ledger and freeze files on the port branch belong to this revision. |
+| [`d9f72e3`](https://github.com/missingno7/icytower_rerecon/blob/d9f72e3/FREEZE.md) | v1.1 reference. 253 strict game functions, all 25 game text contributions including layout and resolved fixups, and an ordinary source link. |
+| `portable-sdl3` | Adapted C, SDL3 and portable arithmetic. Validate with the [port tests](TESTING.md). |
 
-## Phase 0 checks on the frozen tree (before any divergence)
+The historical proof leaves full objects, compilation units, vendor code, the complete
+executable and runtime identity open. No original executable is run. The replay reference
+is a separate executable compiled from the reconstructed source.
 
-Run on the branch point, with the historical toolchain in `build/local/`:
+## Reproduce the reference
 
-| check | result |
-|---|---|
-| `python tools/test.py` | `Ran 57 tests in 49.3s` - `OK` |
-| `python tools/audit.py` | `function_counts: FUNCTION_MATCH 251, EQUIVALENT 2`, 25 historical TUs, one recovery authority (`recovery.json`) |
-| `python tools/link.py` | ordinary link closed; the linked executable is kept as `build/oracle-ref/icytower-ref.exe` (sha256 `2b2ca932a98d0c03e6b8b24856d50f1d0390b35525bd7ea28d7c0a6e8bf9d8e8`) |
-| `icytower-ref.exe -check MissingNO_best_score_5059.itr` | headless replay check prints claimed = actual results (score 5059, floor 204, combo 32) |
+Use a separate matching checkout at `d9f72e3`. Follow its README to bootstrap the pinned
+toolchain and verifier inputs. Run `python tools/verify.py --all` there. Confirm its clean
+source link and check the hash of `build/verify/link/diagnostic-game.exe` against the
+adjacent `link.json`. Copy that output into the port's ignored `build/oracle-ref/` as
+`icytower-d9f72e3.exe`, alongside its runtime DLLs, the local data and recorded replays.
+Keep the original installation executable out of this directory.
 
-## Three layers
+The Windows v1.1 comparison used the diagnostic build with SHA-256
+`0e6fc4605556fafff6229b7df5606d8603d40ae1b4eaf6b4f6adf2c62860471b`.
+This identifies the tested file. Local paths and link timestamps can affect other builds.
+The earlier `icytower-ref.exe` supplied the original synthetic CI output hashes.
+Retain those independent expectations when changing the port.
 
-```
-historical frozen reconstruction   (main @ 70ece2a: src/, recovery.json, FREEZE.md, tools/)
-        |
-        v
-behavioural reference oracle       (build/oracle-ref/icytower-ref.exe, linked from the frozen
-                                    sources with the historical GCC 4.4 + Allegro 4.4.1 toolchain;
-                                    its headless "-check REPLAY -all" mode is the replay oracle)
-        |
-        v
-portable SDL3 implementation       (this branch: CMakeLists.txt, compat/, port/, adapted src/)
-```
+## What transferred
 
-`FREEZE.md`, `recovery.json` and the matching tools stay as historical provenance. They describe
-the frozen commit, not this branch: once the game sources here diverge, `tools/verify.py`,
-`tools/test.py` and `recovery.json` no longer describe them and are not updated to do so.
-Behaviour on this branch is checked against the reference oracle instead (see
-`docs/port/TESTING.md`).
+- `draw_frame` now selects the recovered idle frames using a separate timer read at each
+  reached decision. The software drawing path passes that pose directly to the snapshot.
+- `play` retains the SDL scheduler. The draw decision gates both drawing and presentation.
+  The headless checker returns inside the XML output path.
+- `for_each_directory` reserves space for the wildcard and terminator. The historical
+  append spelling only influenced compiler layout.
+- The port shares the floor correction across collision modes. The legacy midpoint sweep
+  remains eligible after an ignored initial contact. The x87 correction is preserved.
 
-The reference executable is rebuilt from the frozen tree with
-
-```
-git worktree add build/frozen-tree 70ece2aaf6ff79f52165e38fa3c346160a7e298d
-cd build/frozen-tree && python tools/link.py      # needs build/local (bootstrap.py)
-```
-
-or, while `src/` on this branch still equals the frozen sources, `python tools/link.py`.
+The historical sources retain their compiler steering and proof records. Keep all port
+cleanup and new regression tests on this branch.

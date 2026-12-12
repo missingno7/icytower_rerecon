@@ -1,9 +1,9 @@
-Icy Tower 1.5.1 - portable SDL3 port, version 1.0
+Icy Tower 1.5.1 - portable SDL3 port, version 1.1
 ===================================================
 
 A modern port of Icy Tower 1.5.1, rebuilt from a reconstruction of the original
-source code. It plays exactly like the original (same physics, same replays)
-and adds:
+source code. It preserves the 50 Hz gameplay and supports original replays.
+The port adds the following features.
 
 - resizable windows, fullscreen, true widescreen and high-DPI rendering
 - smooth motion on high-refresh displays (the game still runs at its fixed 50 Hz)
@@ -66,7 +66,7 @@ Saved data and icytower-port.ini go to
 
 ANDROID
 -------
-1. Install IcyTower-port-v1.0-android.apk (allow installing apps from that
+1. Install IcyTower-port-v1.1-android.apk (allow installing apps from that
    source when asked).
 2. Start it once. It shows the folder where the game data has to go.
 3. Connect the phone to a PC over USB and copy the folders "data" and

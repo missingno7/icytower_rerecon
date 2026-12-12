@@ -146,7 +146,7 @@ bool plat_init(int argc, char **argv)
    SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");    /* back = Esc, not "close app" */
    SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
 #endif
-   SDL_SetAppMetadata("Icy Tower (portable)", "1.0", "io.github.icytower-rerecon.port");
+   SDL_SetAppMetadata("Icy Tower (portable)", "1.1", "io.github.icytower-rerecon.port");
    if (!SDL_Init(flags)) {
       fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
       return false;

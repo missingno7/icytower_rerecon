@@ -11,11 +11,11 @@ into a modern source port. Its rules come from the port brief:
 behaviour is checked against the frozen build.
 
 ```
-historical frozen reconstruction (main @ 70ece2a)
+historical reconstruction (d9f72e3)
         |  linked with the historical GCC 4.4 + Allegro 4.4.1 toolchain
         v
-reference oracle  build/oracle-ref/icytower-ref.exe   (-check REPLAY -all)
-        |  same replays, same XML, same per-tick state
+reference oracle  build/oracle-ref/icytower-d9f72e3.exe   (-check REPLAY -all)
+        |  same replay inputs, compare complete checker XML
         v
 portable SDL3 implementation (this branch)
 ```
@@ -90,10 +90,10 @@ optional integer scaling. This is the regression reference for the presentation.
 
 **modern** (`renderer = modern`, default) never scales a finished frame. It uses:
 
-- **Gameplay world and HUD from snapshots.** `port/game/snapshot_capture.c` brackets every
-  `draw_frame()` in `play()`. It copies the state `draw_frame` used and repeats its
-  presentation decisions (pose, offsets, HUD shake) without mutating anything. It pushes a
-  `game_snapshot`. `port/render/modern.c` draws floors, signs, stripes, walls, particles,
+- **Gameplay world and HUD from snapshots.** `draw_frame()` calls the snapshot hooks in
+  `port/game/snapshot_capture.c`. The software draw and snapshot share one pose selected by
+  `port/game/player_pose.h`, including offsets, rotation and flip. The snapshot also records
+  the HUD shake. `port/render/modern.c` draws floors, signs, stripes, walls, particles,
   player and HUD from the original bitmaps at output resolution, through the camera
   transform.
 - **Canvas display lists for everything else.** Every compat drawing call that targets a
@@ -253,7 +253,7 @@ MIDI playback, used only by custom characters with `.mid` music, is not implemen
 
 ## Game sources: what changed and why
 
-All changes are platform or presentation machinery unless listed as a behaviour note.
+See [the v1.1 reference](BASELINE.md) for gameplay cleanup and animation corrections.
 
 - Includes, Winsock, pthreads, `ShellExecute`, `LoadCursor`, `LoadLibrary`, `chdir`, `getcwd`,
   `QueryPerformanceCounter`: replaced with portable equivalents (`port/game/port_game.h`).
@@ -291,7 +291,5 @@ All changes are platform or presentation machinery unless listed as a behaviour 
 - The faithful path reproduces the historical frame. The modern path renders sprites with GPU
   rotation and scaling, so rotated sprites (clock hand, reward, rotating jumps) are smooth
   rather than Allegro's nearest-neighbour rotation.
-- Android: the platform, input (virtual flags), file roots (SDL asset I/O would add an asset
-  root) and renderer are ready, but no Gradle project or touch overlay exists yet.
 - A windowed Linux build needs SDL3's X11/Wayland development packages. The code builds and
   passes the replay tests on Linux with SDL's console backend (see TESTING.md).
