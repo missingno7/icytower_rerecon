@@ -103,13 +103,12 @@ void draw_menu(BITMAP *bmp, Tmenu *m, Tmenu_params *mp, int cx, int y, int dx)
     int h = mp->font_height - 12;
 
 
-    unsigned int nextpos = 1;
     do {
         int x;
         pos++;
         x = cx + stepIn * pos;
 
-        int row_delta=pos*h;
+        int row_delta = pos * h;
         build_menu_string(&m[pos], str);
 
         if (m[pos].flags & 64) {
@@ -122,7 +121,7 @@ void draw_menu(BITMAP *bmp, Tmenu *m, Tmenu_params *mp, int cx, int y, int dx)
                 draw_sprite(bmp, mp->bullet, x - 3 - mp->bullet->w, y + row_delta - 3);
         }
         else {
-            if ((m[pos].flags & 1) || (unsigned char)(m[pos].flags & 1))
+            if (m[pos].flags & 1)
                 draw_sprite(bmp, mp->bullet, x - 3 - mp->bullet->w, y + row_delta - 3);
 
 
@@ -140,10 +139,9 @@ void draw_menu(BITMAP *bmp, Tmenu *m, Tmenu_params *mp, int cx, int y, int dx)
             /* the original read the 32-bit word at byte 8 ((BITMAP **)data)[2]; name the
                field so 64-bit builds read the same member */
             BITMAP *b = ((Tmenu_char_selection *)m->data)->bmp;
-            draw_sprite(bmp, b, x + 244 - b->w / 2, y + nextpos * h - b->h + 10);
+            draw_sprite(bmp, b, x + 244 - b->w / 2, y + row_delta + h - b->h + 10);
         }
 
-        nextpos++;
     } while (!(m[pos].flags & 128));
 }
 

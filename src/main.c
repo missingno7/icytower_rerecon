@@ -1,14 +1,9 @@
 #include "recovered/Tcontrol.h"
 #include "recovered/Thisc_table.h"
 extern void destroy_hisc_table(Thisc_table*);
-extern void update_frame(void);
-extern void save_config(void);
-extern void handle_player_collision_vector(int, int);
-extern void handle_player_collision_original(int, int);
-extern void handle_player_collision_old(int, int);
-extern void handle_player_collision_combo(int, int);
+
 #include "recovered/Tmenu_char_selection.h"
-/* Partial historical main.c recovery. Other original entities remain absent. */
+
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -19,9 +14,8 @@ extern void handle_player_collision_combo(int, int);
 #include "port/config/port_config.h"
 #include "port/sim/snapshot.h"
 #include "port/sim/x87.h"
-/* port: render snapshots around draw_frame (port/game/snapshot_capture.c) */
-void port_snapshot_pre(void);
-void port_snapshot_post(void);
+#include "port/game/player_pose.h"
+
 /* port: simulation fingerprint for regression tests (port/game/sim_trace.c) */
 void port_sim_trace_begin(void);
 void port_sim_trace_tick(void);
@@ -368,7 +362,6 @@ extern int get_rank_id(Tprofile *profile);
 extern char *get_rank(Tprofile *profile);
 extern Tprofile *select_profile(Tprofile *current_profile, Tavailable_profile *profiles,
                                 int numProfiles, Tcontrol *ctrl);
-extern int rebuild_profile_list(Tavailable_profile **profs);
 extern Tprofile *load_profile(char *handle);
 extern Tprofile *create_profile(char *handle, int overwrite);
 extern int handle_menu(Tmenu *menu, Tmenu_params *mp, Tcontrol *ctrl,
@@ -387,21 +380,7 @@ extern int save_replay(const char *path, const char *file, Treplay *r, int size,
 extern char *get_filename(const char *path);
 extern char *get_extension(const char *path);
 extern void fldads_start(void);
-extern void run_demo(char *file_name);
-extern int new_game(void);
-extern int play(void);
-extern int load_character(const char *filename, int attrib, void *param);
 extern void view_scores(Thisc_table**, char**);
-
-void set_current_avatar(void);
-
-#ifndef ICYTOWER_SYNTHETIC_LINK
-
-#endif
-
-#ifndef ICYTOWER_SYNTHETIC_LINK
-
-#endif
 
 extern void destroy_game_data(Tgame_data *gd);
 extern Tgame_data *create_game_data(void);
@@ -411,1295 +390,8 @@ extern void add_combo(Tgame_data *gd, Tgd_combo *c);
 extern void reset_player(Tplayer *p);
 extern Treplay *create_replay(int size);
 
-#ifndef ICYTOWER_SYNTHETIC_LINK
-
-#else
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-#endif
-
-/* Oracle: main.c:2267, 0x40b6bc..0x40bc43.  Debug keys select the historical
- * presentation experiments; ordinary play always takes the direct path. */
-
-/* Partial source recovery of main.c:3405, 0x411a00..0x415e0c.  This retains
- * the oracle's real game-state ownership and phase order while the remaining
- * results/replay branches are being recovered instruction by instruction. */
-extern void handle_player_input(Tcontrol*);
 extern void update_player(Tplayer *p);
 extern int jump_player(Tplayer *p, int force);
-extern void play_jump_sound(Tplayer *p);
-
-#ifndef ICYTOWER_SYNTHETIC_LINK
-
-#endif
-
-#ifndef ICYTOWER_SYNTHETIC_LINK
-
-#endif
-
-#ifndef ICYTOWER_SYNTHETIC_LINK
-
-#endif
-
-#ifndef ICYTOWER_SYNTHETIC_LINK
-
-#endif
-
-#ifndef ICYTOWER_SYNTHETIC_LINK
-
-#endif
-
-#ifndef ICYTOWER_SYNTHETIC_LINK
-
-#endif
-
-#ifndef ICYTOWER_SYNTHETIC_LINK
-
-#endif
-
-/* Forward declarations; definitions follow in their original source order. */
-void line_alert(char *text);
-void fadeIn(BITMAP *bmp, int speed);
-void fadeOut(int speed);
-void show_instructions(void);
-int my_alert(char *func, char *txt, int choice, int enter_hint);
-void show_credits(void);
-char *get_version_str(void);
-Treplay *get_demo(void);
-Tcontrol *get_controls(void);
-int new_rand(void);
-inline void new_srand(int s);
-inline void syncProfileFromOptions(void);
-void syncOptionsFromProfile(void);
-int get_gamepad_value(char *dir);
-void load_sound(SAMPLE **dest, char *fname, BITMAP *bmp, int y);
-void draw_progress_bar(void);
-void take_screenshot(BITMAP *bmp);
-void open_web_browser(const char *pURL);
-void load_new_ad_image(void);
-int ok_to_play(void);
-void switchedFromProgram(void);
-void switchedToProgram(void);
-void clickedCloseButton(void);
-void testWindowResolution(void);
-inline int is_custom_replay(Treplay *r);
-int new_game(void);
-int show_name(char *name, int attribs);
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-void play_jump_sound(Tplayer *p);
-void handle_player_input(Tcontrol *control);
-void play_menu_move(void);
-void play_menu_select(void);
-void drawSlot(BITMAP *dst, int x, int y, char *title, char *text, int color);
-void stopGameMusic(void);
-void replaceBadCharacters(char *string, char newChar);
-void blit_to_screen(BITMAP *bmp);
-void draw_reward(BITMAP *bmp);
-void replay_menu_callback(void);
-void main_menu_callback(void);
-int do_replay_menu(void);
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ);
-void force_create_profile(void);
-void startMenuMusic(void);
-void stopMenuMusic(void);
-void checkMenuFocus(void);
-int _mangled_main(int argc, char **argv);
-void draw_frame(BITMAP *dst);
-int play(void);
-int get_string(BITMAP *bmp, char *string, int w, int max_chars, FONT *f, int pos_x, int pos_y, int colour, int bg_color);
-void pwd_garble_string(char *str, int k);
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy);
-void datafile_callback_slow(DATAFILE *d);
-void datafile_callback(DATAFILE *d);
-void color_map_callback(int pos);
-SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id);
-void log2file(const char *format, ...);
-void end_game(void);
-void uninit_game(void);
-void save_config(void);
-void change_profile(void);
-inline void update_reward(void);
-void myDeleteFile(char *path, char *file);
-void set_current_avatar(void);
-void update_frame(void);
-int check_dir(const char *filename, int attrib, void *param);
-int load_character(const char *filename, int attrib, void *param);
-void for_each_directory(const char *basedir, int (*cb)(const char *filename, int attrib, void *param));
-void run_demo(char *file_name);
-int add_profile(const char *filename, int attrib, void *param);
-int rebuild_profile_list(Tavailable_profile **profs);
-BITMAP *loadScrambled(char *fileName);
-int check_beta_tester(void);
-int check_characters(void);
-void startGameMusic(void);
-int start_reward(int lev);
-void handle_player_collision_original(int lastX, int lastY);
-void handle_player_collision_old(int lastX, int lastY);
-void handle_player_collision_vector(int lastX, int lastY);
-void handle_player_collision_vector_2(int lastX, int lastY);
-void handle_player_collision_combo(int lastX, int lastY);
-int init_game(int argc, char **argv);
-
-/* Forward declarations; definitions follow in their original source order. */
-void line_alert(char *text);
-void fadeIn(BITMAP *bmp, int speed);
-void fadeOut(int speed);
-void show_instructions(void);
-int my_alert(char *func, char *txt, int choice, int enter_hint);
-void show_credits(void);
-char *get_version_str(void);
-Treplay *get_demo(void);
-Tcontrol *get_controls(void);
-int new_rand(void);
-inline void new_srand(int s);
-inline void syncProfileFromOptions(void);
-void syncOptionsFromProfile(void);
-int get_gamepad_value(char *dir);
-void load_sound(SAMPLE **dest, char *fname, BITMAP *bmp, int y);
-void draw_progress_bar(void);
-void take_screenshot(BITMAP *bmp);
-void open_web_browser(const char *pURL);
-void load_new_ad_image(void);
-int ok_to_play(void);
-void switchedFromProgram(void);
-void switchedToProgram(void);
-void clickedCloseButton(void);
-void testWindowResolution(void);
-inline int is_custom_replay(Treplay *r);
-int new_game(void);
-int show_name(char *name, int attribs);
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-void play_jump_sound(Tplayer *p);
-void handle_player_input(Tcontrol *control);
-void play_menu_move(void);
-void play_menu_select(void);
-void drawSlot(BITMAP *dst, int x, int y, char *title, char *text, int color);
-void stopGameMusic(void);
-void replaceBadCharacters(char *string, char newChar);
-void blit_to_screen(BITMAP *bmp);
-void draw_reward(BITMAP *bmp);
-void replay_menu_callback(void);
-void main_menu_callback(void);
-int do_replay_menu(void);
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ);
-void force_create_profile(void);
-void startMenuMusic(void);
-void stopMenuMusic(void);
-void checkMenuFocus(void);
-int _mangled_main(int argc, char **argv);
-void draw_frame(BITMAP *dst);
-int play(void);
-int get_string(BITMAP *bmp, char *string, int w, int max_chars, FONT *f, int pos_x, int pos_y, int colour, int bg_color);
-void pwd_garble_string(char *str, int k);
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy);
-void datafile_callback_slow(DATAFILE *d);
-void datafile_callback(DATAFILE *d);
-void color_map_callback(int pos);
-SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id);
-void log2file(const char *format, ...);
-void end_game(void);
-void uninit_game(void);
-void save_config(void);
-void change_profile(void);
-inline void update_reward(void);
-void myDeleteFile(char *path, char *file);
-void set_current_avatar(void);
-void update_frame(void);
-int check_dir(const char *filename, int attrib, void *param);
-int load_character(const char *filename, int attrib, void *param);
-void for_each_directory(const char *basedir, int (*cb)(const char *filename, int attrib, void *param));
-void run_demo(char *file_name);
-int add_profile(const char *filename, int attrib, void *param);
-int rebuild_profile_list(Tavailable_profile **profs);
-BITMAP *loadScrambled(char *fileName);
-int check_beta_tester(void);
-int check_characters(void);
-void startGameMusic(void);
-int start_reward(int lev);
-void handle_player_collision_original(int lastX, int lastY);
-void handle_player_collision_old(int lastX, int lastY);
-void handle_player_collision_vector(int lastX, int lastY);
-void handle_player_collision_vector_2(int lastX, int lastY);
-void handle_player_collision_combo(int lastX, int lastY);
-int init_game(int argc, char **argv);
-
-/* Forward declarations; definitions follow in their original source order. */
-void line_alert(char *text);
-void fadeIn(BITMAP *bmp, int speed);
-void fadeOut(int speed);
-void show_instructions(void);
-int my_alert(char *func, char *txt, int choice, int enter_hint);
-void show_credits(void);
-char *get_version_str(void);
-Treplay *get_demo(void);
-Tcontrol *get_controls(void);
-int new_rand(void);
-inline void new_srand(int s);
-inline void syncProfileFromOptions(void);
-void syncOptionsFromProfile(void);
-int get_gamepad_value(char *dir);
-void load_sound(SAMPLE **dest, char *fname, BITMAP *bmp, int y);
-void draw_progress_bar(void);
-void take_screenshot(BITMAP *bmp);
-void open_web_browser(const char *pURL);
-void load_new_ad_image(void);
-int ok_to_play(void);
-void switchedFromProgram(void);
-void switchedToProgram(void);
-void clickedCloseButton(void);
-void testWindowResolution(void);
-inline int is_custom_replay(Treplay *r);
-int new_game(void);
-int show_name(char *name, int attribs);
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-void play_jump_sound(Tplayer *p);
-void handle_player_input(Tcontrol *control);
-void play_menu_move(void);
-void play_menu_select(void);
-void drawSlot(BITMAP *dst, int x, int y, char *title, char *text, int color);
-void stopGameMusic(void);
-void replaceBadCharacters(char *string, char newChar);
-void blit_to_screen(BITMAP *bmp);
-void draw_reward(BITMAP *bmp);
-void replay_menu_callback(void);
-void main_menu_callback(void);
-int do_replay_menu(void);
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ);
-void force_create_profile(void);
-void startMenuMusic(void);
-void stopMenuMusic(void);
-void checkMenuFocus(void);
-int _mangled_main(int argc, char **argv);
-void draw_frame(BITMAP *dst);
-int play(void);
-int get_string(BITMAP *bmp, char *string, int w, int max_chars, FONT *f, int pos_x, int pos_y, int colour, int bg_color);
-void pwd_garble_string(char *str, int k);
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy);
-void datafile_callback_slow(DATAFILE *d);
-void datafile_callback(DATAFILE *d);
-void color_map_callback(int pos);
-SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id);
-void log2file(const char *format, ...);
-void end_game(void);
-void uninit_game(void);
-void save_config(void);
-void change_profile(void);
-inline void update_reward(void);
-void myDeleteFile(char *path, char *file);
-void set_current_avatar(void);
-void update_frame(void);
-int check_dir(const char *filename, int attrib, void *param);
-int load_character(const char *filename, int attrib, void *param);
-void for_each_directory(const char *basedir, int (*cb)(const char *filename, int attrib, void *param));
-void run_demo(char *file_name);
-int add_profile(const char *filename, int attrib, void *param);
-int rebuild_profile_list(Tavailable_profile **profs);
-BITMAP *loadScrambled(char *fileName);
-int check_beta_tester(void);
-int check_characters(void);
-void startGameMusic(void);
-int start_reward(int lev);
-void handle_player_collision_original(int lastX, int lastY);
-void handle_player_collision_old(int lastX, int lastY);
-void handle_player_collision_vector(int lastX, int lastY);
-void handle_player_collision_vector_2(int lastX, int lastY);
-void handle_player_collision_combo(int lastX, int lastY);
-int init_game(int argc, char **argv);
-
-/* Forward declarations; definitions follow in their original source order. */
-void line_alert(char *text);
-void fadeIn(BITMAP *bmp, int speed);
-void fadeOut(int speed);
-void show_instructions(void);
-int my_alert(char *func, char *txt, int choice, int enter_hint);
-void show_credits(void);
-char *get_version_str(void);
-Treplay *get_demo(void);
-Tcontrol *get_controls(void);
-int new_rand(void);
-inline void new_srand(int s);
-inline void syncProfileFromOptions(void);
-void syncOptionsFromProfile(void);
-int get_gamepad_value(char *dir);
-void load_sound(SAMPLE **dest, char *fname, BITMAP *bmp, int y);
-void draw_progress_bar(void);
-void take_screenshot(BITMAP *bmp);
-void open_web_browser(const char *pURL);
-void load_new_ad_image(void);
-int ok_to_play(void);
-void switchedFromProgram(void);
-void switchedToProgram(void);
-void clickedCloseButton(void);
-void testWindowResolution(void);
-inline int is_custom_replay(Treplay *r);
-int new_game(void);
-int show_name(char *name, int attribs);
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-void play_jump_sound(Tplayer *p);
-void handle_player_input(Tcontrol *control);
-void play_menu_move(void);
-void play_menu_select(void);
-void drawSlot(BITMAP *dst, int x, int y, char *title, char *text, int color);
-void stopGameMusic(void);
-void replaceBadCharacters(char *string, char newChar);
-void blit_to_screen(BITMAP *bmp);
-void draw_reward(BITMAP *bmp);
-void replay_menu_callback(void);
-void main_menu_callback(void);
-int do_replay_menu(void);
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ);
-void force_create_profile(void);
-void startMenuMusic(void);
-void stopMenuMusic(void);
-void checkMenuFocus(void);
-int _mangled_main(int argc, char **argv);
-void draw_frame(BITMAP *dst);
-int play(void);
-int get_string(BITMAP *bmp, char *string, int w, int max_chars, FONT *f, int pos_x, int pos_y, int colour, int bg_color);
-void pwd_garble_string(char *str, int k);
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy);
-void datafile_callback_slow(DATAFILE *d);
-void datafile_callback(DATAFILE *d);
-void color_map_callback(int pos);
-SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id);
-void log2file(const char *format, ...);
-void end_game(void);
-void uninit_game(void);
-void save_config(void);
-void change_profile(void);
-inline void update_reward(void);
-void myDeleteFile(char *path, char *file);
-void set_current_avatar(void);
-void update_frame(void);
-int check_dir(const char *filename, int attrib, void *param);
-int load_character(const char *filename, int attrib, void *param);
-void for_each_directory(const char *basedir, int (*cb)(const char *filename, int attrib, void *param));
-void run_demo(char *file_name);
-int add_profile(const char *filename, int attrib, void *param);
-int rebuild_profile_list(Tavailable_profile **profs);
-BITMAP *loadScrambled(char *fileName);
-int check_beta_tester(void);
-int check_characters(void);
-void startGameMusic(void);
-int start_reward(int lev);
-void handle_player_collision_original(int lastX, int lastY);
-void handle_player_collision_old(int lastX, int lastY);
-void handle_player_collision_vector(int lastX, int lastY);
-void handle_player_collision_vector_2(int lastX, int lastY);
-void handle_player_collision_combo(int lastX, int lastY);
-int init_game(int argc, char **argv);
-
-/* Forward declarations; definitions follow in their original source order. */
-void line_alert(char *text);
-void fadeIn(BITMAP *bmp, int speed);
-void fadeOut(int speed);
-void show_instructions(void);
-int my_alert(char *func, char *txt, int choice, int enter_hint);
-void show_credits(void);
-char *get_version_str(void);
-Treplay *get_demo(void);
-Tcontrol *get_controls(void);
-int new_rand(void);
-inline void new_srand(int s);
-inline void syncProfileFromOptions(void);
-void syncOptionsFromProfile(void);
-int get_gamepad_value(char *dir);
-void load_sound(SAMPLE **dest, char *fname, BITMAP *bmp, int y);
-void draw_progress_bar(void);
-void take_screenshot(BITMAP *bmp);
-void open_web_browser(const char *pURL);
-void load_new_ad_image(void);
-int ok_to_play(void);
-void switchedFromProgram(void);
-void switchedToProgram(void);
-void clickedCloseButton(void);
-void testWindowResolution(void);
-inline int is_custom_replay(Treplay *r);
-int new_game(void);
-int show_name(char *name, int attribs);
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-void play_jump_sound(Tplayer *p);
-void handle_player_input(Tcontrol *control);
-void play_menu_move(void);
-void play_menu_select(void);
-void drawSlot(BITMAP *dst, int x, int y, char *title, char *text, int color);
-void stopGameMusic(void);
-void replaceBadCharacters(char *string, char newChar);
-void blit_to_screen(BITMAP *bmp);
-void draw_reward(BITMAP *bmp);
-void replay_menu_callback(void);
-void main_menu_callback(void);
-int do_replay_menu(void);
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ);
-void force_create_profile(void);
-void startMenuMusic(void);
-void stopMenuMusic(void);
-void checkMenuFocus(void);
-int _mangled_main(int argc, char **argv);
-void draw_frame(BITMAP *dst);
-int play(void);
-int get_string(BITMAP *bmp, char *string, int w, int max_chars, FONT *f, int pos_x, int pos_y, int colour, int bg_color);
-void pwd_garble_string(char *str, int k);
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy);
-void datafile_callback_slow(DATAFILE *d);
-void datafile_callback(DATAFILE *d);
-void color_map_callback(int pos);
-SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id);
-void log2file(const char *format, ...);
-void end_game(void);
-void uninit_game(void);
-void save_config(void);
-void change_profile(void);
-inline void update_reward(void);
-void myDeleteFile(char *path, char *file);
-void set_current_avatar(void);
-void update_frame(void);
-int check_dir(const char *filename, int attrib, void *param);
-int load_character(const char *filename, int attrib, void *param);
-void for_each_directory(const char *basedir, int (*cb)(const char *filename, int attrib, void *param));
-void run_demo(char *file_name);
-int add_profile(const char *filename, int attrib, void *param);
-int rebuild_profile_list(Tavailable_profile **profs);
-BITMAP *loadScrambled(char *fileName);
-int check_beta_tester(void);
-int check_characters(void);
-void startGameMusic(void);
-int start_reward(int lev);
-void handle_player_collision_original(int lastX, int lastY);
-void handle_player_collision_old(int lastX, int lastY);
-void handle_player_collision_vector(int lastX, int lastY);
-void handle_player_collision_vector_2(int lastX, int lastY);
-void handle_player_collision_combo(int lastX, int lastY);
-int init_game(int argc, char **argv);
-
-/* Forward declarations; definitions follow in their original source order. */
-void line_alert(char *text);
-void fadeIn(BITMAP *bmp, int speed);
-void fadeOut(int speed);
-void show_instructions(void);
-int my_alert(char *func, char *txt, int choice, int enter_hint);
-void show_credits(void);
-char *get_version_str(void);
-Treplay *get_demo(void);
-Tcontrol *get_controls(void);
-int new_rand(void);
-inline void new_srand(int s);
-inline void syncProfileFromOptions(void);
-void syncOptionsFromProfile(void);
-int get_gamepad_value(char *dir);
-void load_sound(SAMPLE **dest, char *fname, BITMAP *bmp, int y);
-void draw_progress_bar(void);
-void take_screenshot(BITMAP *bmp);
-void open_web_browser(const char *pURL);
-void load_new_ad_image(void);
-int ok_to_play(void);
-void switchedFromProgram(void);
-void switchedToProgram(void);
-void clickedCloseButton(void);
-void testWindowResolution(void);
-inline int is_custom_replay(Treplay *r);
-int new_game(void);
-int show_name(char *name, int attribs);
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-void play_jump_sound(Tplayer *p);
-void handle_player_input(Tcontrol *control);
-void play_menu_move(void);
-void play_menu_select(void);
-void drawSlot(BITMAP *dst, int x, int y, char *title, char *text, int color);
-void stopGameMusic(void);
-void replaceBadCharacters(char *string, char newChar);
-void blit_to_screen(BITMAP *bmp);
-void draw_reward(BITMAP *bmp);
-void replay_menu_callback(void);
-void main_menu_callback(void);
-int do_replay_menu(void);
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ);
-void force_create_profile(void);
-void startMenuMusic(void);
-void stopMenuMusic(void);
-void checkMenuFocus(void);
-int _mangled_main(int argc, char **argv);
-void draw_frame(BITMAP *dst);
-int play(void);
-int get_string(BITMAP *bmp, char *string, int w, int max_chars, FONT *f, int pos_x, int pos_y, int colour, int bg_color);
-void pwd_garble_string(char *str, int k);
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy);
-void datafile_callback_slow(DATAFILE *d);
-void datafile_callback(DATAFILE *d);
-void color_map_callback(int pos);
-SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id);
-void log2file(const char *format, ...);
-void end_game(void);
-void uninit_game(void);
-void save_config(void);
-void change_profile(void);
-inline void update_reward(void);
-void myDeleteFile(char *path, char *file);
-void set_current_avatar(void);
-void update_frame(void);
-int check_dir(const char *filename, int attrib, void *param);
-int load_character(const char *filename, int attrib, void *param);
-void for_each_directory(const char *basedir, int (*cb)(const char *filename, int attrib, void *param));
-void run_demo(char *file_name);
-int add_profile(const char *filename, int attrib, void *param);
-int rebuild_profile_list(Tavailable_profile **profs);
-BITMAP *loadScrambled(char *fileName);
-int check_beta_tester(void);
-int check_characters(void);
-void startGameMusic(void);
-int start_reward(int lev);
-void handle_player_collision_original(int lastX, int lastY);
-void handle_player_collision_old(int lastX, int lastY);
-void handle_player_collision_vector(int lastX, int lastY);
-void handle_player_collision_vector_2(int lastX, int lastY);
-void handle_player_collision_combo(int lastX, int lastY);
-int init_game(int argc, char **argv);
-
-/* Forward declarations; definitions follow in their original source order. */
-void line_alert(char *text);
-void fadeIn(BITMAP *bmp, int speed);
-void fadeOut(int speed);
-void show_instructions(void);
-int my_alert(char *func, char *txt, int choice, int enter_hint);
-void show_credits(void);
-char *get_version_str(void);
-Treplay *get_demo(void);
-Tcontrol *get_controls(void);
-int new_rand(void);
-inline void new_srand(int s);
-inline void syncProfileFromOptions(void);
-void syncOptionsFromProfile(void);
-int get_gamepad_value(char *dir);
-void load_sound(SAMPLE **dest, char *fname, BITMAP *bmp, int y);
-void draw_progress_bar(void);
-void take_screenshot(BITMAP *bmp);
-void open_web_browser(const char *pURL);
-void load_new_ad_image(void);
-int ok_to_play(void);
-void switchedFromProgram(void);
-void switchedToProgram(void);
-void clickedCloseButton(void);
-void testWindowResolution(void);
-inline int is_custom_replay(Treplay *r);
-int new_game(void);
-int show_name(char *name, int attribs);
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-void play_jump_sound(Tplayer *p);
-void handle_player_input(Tcontrol *control);
-void play_menu_move(void);
-void play_menu_select(void);
-void drawSlot(BITMAP *dst, int x, int y, char *title, char *text, int color);
-void stopGameMusic(void);
-void replaceBadCharacters(char *string, char newChar);
-void blit_to_screen(BITMAP *bmp);
-void draw_reward(BITMAP *bmp);
-void replay_menu_callback(void);
-void main_menu_callback(void);
-int do_replay_menu(void);
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ);
-void force_create_profile(void);
-void startMenuMusic(void);
-void stopMenuMusic(void);
-void checkMenuFocus(void);
-int _mangled_main(int argc, char **argv);
-void draw_frame(BITMAP *dst);
-int play(void);
-int get_string(BITMAP *bmp, char *string, int w, int max_chars, FONT *f, int pos_x, int pos_y, int colour, int bg_color);
-void pwd_garble_string(char *str, int k);
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy);
-void datafile_callback_slow(DATAFILE *d);
-void datafile_callback(DATAFILE *d);
-void color_map_callback(int pos);
-SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id);
-void log2file(const char *format, ...);
-void end_game(void);
-void uninit_game(void);
-void save_config(void);
-void change_profile(void);
-inline void update_reward(void);
-void myDeleteFile(char *path, char *file);
-void set_current_avatar(void);
-void update_frame(void);
-int check_dir(const char *filename, int attrib, void *param);
-int load_character(const char *filename, int attrib, void *param);
-void for_each_directory(const char *basedir, int (*cb)(const char *filename, int attrib, void *param));
-void run_demo(char *file_name);
-int add_profile(const char *filename, int attrib, void *param);
-int rebuild_profile_list(Tavailable_profile **profs);
-BITMAP *loadScrambled(char *fileName);
-int check_beta_tester(void);
-int check_characters(void);
-void startGameMusic(void);
-int start_reward(int lev);
-void handle_player_collision_original(int lastX, int lastY);
-void handle_player_collision_old(int lastX, int lastY);
-void handle_player_collision_vector(int lastX, int lastY);
-void handle_player_collision_vector_2(int lastX, int lastY);
-void handle_player_collision_combo(int lastX, int lastY);
-int init_game(int argc, char **argv);
-
-/* Forward declarations; definitions follow in their original source order. */
-void line_alert(char *text);
-void fadeIn(BITMAP *bmp, int speed);
-void fadeOut(int speed);
-void show_instructions(void);
-int my_alert(char *func, char *txt, int choice, int enter_hint);
-void show_credits(void);
-char *get_version_str(void);
-Treplay *get_demo(void);
-Tcontrol *get_controls(void);
-int new_rand(void);
-inline void new_srand(int s);
-inline void syncProfileFromOptions(void);
-void syncOptionsFromProfile(void);
-int get_gamepad_value(char *dir);
-void load_sound(SAMPLE **dest, char *fname, BITMAP *bmp, int y);
-void draw_progress_bar(void);
-void take_screenshot(BITMAP *bmp);
-void open_web_browser(const char *pURL);
-void load_new_ad_image(void);
-int ok_to_play(void);
-void switchedFromProgram(void);
-void switchedToProgram(void);
-void clickedCloseButton(void);
-void testWindowResolution(void);
-inline int is_custom_replay(Treplay *r);
-int new_game(void);
-int show_name(char *name, int attribs);
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-void play_jump_sound(Tplayer *p);
-void handle_player_input(Tcontrol *control);
-void play_menu_move(void);
-void play_menu_select(void);
-void drawSlot(BITMAP *dst, int x, int y, char *title, char *text, int color);
-void stopGameMusic(void);
-void replaceBadCharacters(char *string, char newChar);
-void blit_to_screen(BITMAP *bmp);
-void draw_reward(BITMAP *bmp);
-void replay_menu_callback(void);
-void main_menu_callback(void);
-int do_replay_menu(void);
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ);
-void force_create_profile(void);
-void startMenuMusic(void);
-void stopMenuMusic(void);
-void checkMenuFocus(void);
-int _mangled_main(int argc, char **argv);
-void draw_frame(BITMAP *dst);
-int play(void);
-int get_string(BITMAP *bmp, char *string, int w, int max_chars, FONT *f, int pos_x, int pos_y, int colour, int bg_color);
-void pwd_garble_string(char *str, int k);
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy);
-void datafile_callback_slow(DATAFILE *d);
-void datafile_callback(DATAFILE *d);
-void color_map_callback(int pos);
-SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id);
-void log2file(const char *format, ...);
-void end_game(void);
-void uninit_game(void);
-void save_config(void);
-void change_profile(void);
-inline void update_reward(void);
-void myDeleteFile(char *path, char *file);
-void set_current_avatar(void);
-void update_frame(void);
-int check_dir(const char *filename, int attrib, void *param);
-int load_character(const char *filename, int attrib, void *param);
-void for_each_directory(const char *basedir, int (*cb)(const char *filename, int attrib, void *param));
-void run_demo(char *file_name);
-int add_profile(const char *filename, int attrib, void *param);
-int rebuild_profile_list(Tavailable_profile **profs);
-BITMAP *loadScrambled(char *fileName);
-int check_beta_tester(void);
-int check_characters(void);
-void startGameMusic(void);
-int start_reward(int lev);
-void handle_player_collision_original(int lastX, int lastY);
-void handle_player_collision_old(int lastX, int lastY);
-void handle_player_collision_vector(int lastX, int lastY);
-void handle_player_collision_vector_2(int lastX, int lastY);
-void handle_player_collision_combo(int lastX, int lastY);
-int init_game(int argc, char **argv);
-
-/* Forward declarations; definitions follow in their original source order. */
-void line_alert(char *text);
-void fadeIn(BITMAP *bmp, int speed);
-void fadeOut(int speed);
-void show_instructions(void);
-int my_alert(char *func, char *txt, int choice, int enter_hint);
-void show_credits(void);
-char *get_version_str(void);
-Treplay *get_demo(void);
-Tcontrol *get_controls(void);
-int new_rand(void);
-inline void new_srand(int s);
-inline void syncProfileFromOptions(void);
-void syncOptionsFromProfile(void);
-int get_gamepad_value(char *dir);
-void load_sound(SAMPLE **dest, char *fname, BITMAP *bmp, int y);
-void draw_progress_bar(void);
-void take_screenshot(BITMAP *bmp);
-void open_web_browser(const char *pURL);
-void load_new_ad_image(void);
-int ok_to_play(void);
-void switchedFromProgram(void);
-void switchedToProgram(void);
-void clickedCloseButton(void);
-void testWindowResolution(void);
-inline int is_custom_replay(Treplay *r);
-int new_game(void);
-int show_name(char *name, int attribs);
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-void play_jump_sound(Tplayer *p);
-void handle_player_input(Tcontrol *control);
-void play_menu_move(void);
-void play_menu_select(void);
-void drawSlot(BITMAP *dst, int x, int y, char *title, char *text, int color);
-void stopGameMusic(void);
-void replaceBadCharacters(char *string, char newChar);
-void blit_to_screen(BITMAP *bmp);
-void draw_reward(BITMAP *bmp);
-void replay_menu_callback(void);
-void main_menu_callback(void);
-int do_replay_menu(void);
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ);
-void force_create_profile(void);
-void startMenuMusic(void);
-void stopMenuMusic(void);
-void checkMenuFocus(void);
-int _mangled_main(int argc, char **argv);
-void draw_frame(BITMAP *dst);
-int play(void);
-int get_string(BITMAP *bmp, char *string, int w, int max_chars, FONT *f, int pos_x, int pos_y, int colour, int bg_color);
-void pwd_garble_string(char *str, int k);
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy);
-void datafile_callback_slow(DATAFILE *d);
-void datafile_callback(DATAFILE *d);
-void color_map_callback(int pos);
-SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id);
-void log2file(const char *format, ...);
-void end_game(void);
-void uninit_game(void);
-void save_config(void);
-void change_profile(void);
-inline void update_reward(void);
-void myDeleteFile(char *path, char *file);
-void set_current_avatar(void);
-void update_frame(void);
-int check_dir(const char *filename, int attrib, void *param);
-int load_character(const char *filename, int attrib, void *param);
-void for_each_directory(const char *basedir, int (*cb)(const char *filename, int attrib, void *param));
-void run_demo(char *file_name);
-int add_profile(const char *filename, int attrib, void *param);
-int rebuild_profile_list(Tavailable_profile **profs);
-BITMAP *loadScrambled(char *fileName);
-int check_beta_tester(void);
-int check_characters(void);
-void startGameMusic(void);
-int start_reward(int lev);
-void handle_player_collision_original(int lastX, int lastY);
-void handle_player_collision_old(int lastX, int lastY);
-void handle_player_collision_vector(int lastX, int lastY);
-void handle_player_collision_vector_2(int lastX, int lastY);
-void handle_player_collision_combo(int lastX, int lastY);
-int init_game(int argc, char **argv);
-
-/* Forward declarations; definitions follow in their original source order. */
-void line_alert(char *text);
-void fadeIn(BITMAP *bmp, int speed);
-void fadeOut(int speed);
-void show_instructions(void);
-int my_alert(char *func, char *txt, int choice, int enter_hint);
-void show_credits(void);
-char *get_version_str(void);
-Treplay *get_demo(void);
-Tcontrol *get_controls(void);
-int new_rand(void);
-inline void new_srand(int s);
-inline void syncProfileFromOptions(void);
-void syncOptionsFromProfile(void);
-int get_gamepad_value(char *dir);
-void load_sound(SAMPLE **dest, char *fname, BITMAP *bmp, int y);
-void draw_progress_bar(void);
-void take_screenshot(BITMAP *bmp);
-void open_web_browser(const char *pURL);
-void load_new_ad_image(void);
-int ok_to_play(void);
-void switchedFromProgram(void);
-void switchedToProgram(void);
-void clickedCloseButton(void);
-void testWindowResolution(void);
-inline int is_custom_replay(Treplay *r);
-int new_game(void);
-int show_name(char *name, int attribs);
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-void play_jump_sound(Tplayer *p);
-void handle_player_input(Tcontrol *control);
-void play_menu_move(void);
-void play_menu_select(void);
-void drawSlot(BITMAP *dst, int x, int y, char *title, char *text, int color);
-void stopGameMusic(void);
-void replaceBadCharacters(char *string, char newChar);
-void blit_to_screen(BITMAP *bmp);
-void draw_reward(BITMAP *bmp);
-void replay_menu_callback(void);
-void main_menu_callback(void);
-int do_replay_menu(void);
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ);
-void force_create_profile(void);
-void startMenuMusic(void);
-void stopMenuMusic(void);
-void checkMenuFocus(void);
-int _mangled_main(int argc, char **argv);
-void draw_frame(BITMAP *dst);
-int play(void);
-int get_string(BITMAP *bmp, char *string, int w, int max_chars, FONT *f, int pos_x, int pos_y, int colour, int bg_color);
-void pwd_garble_string(char *str, int k);
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy);
-void datafile_callback_slow(DATAFILE *d);
-void datafile_callback(DATAFILE *d);
-void color_map_callback(int pos);
-SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id);
-void log2file(const char *format, ...);
-void end_game(void);
-void uninit_game(void);
-void save_config(void);
-void change_profile(void);
-inline void update_reward(void);
-void myDeleteFile(char *path, char *file);
-void set_current_avatar(void);
-void update_frame(void);
-int check_dir(const char *filename, int attrib, void *param);
-int load_character(const char *filename, int attrib, void *param);
-void for_each_directory(const char *basedir, int (*cb)(const char *filename, int attrib, void *param));
-void run_demo(char *file_name);
-int add_profile(const char *filename, int attrib, void *param);
-int rebuild_profile_list(Tavailable_profile **profs);
-BITMAP *loadScrambled(char *fileName);
-int check_beta_tester(void);
-int check_characters(void);
-void startGameMusic(void);
-int start_reward(int lev);
-void handle_player_collision_original(int lastX, int lastY);
-void handle_player_collision_old(int lastX, int lastY);
-void handle_player_collision_vector(int lastX, int lastY);
-void handle_player_collision_vector_2(int lastX, int lastY);
-void handle_player_collision_combo(int lastX, int lastY);
-int init_game(int argc, char **argv);
-
-/* Forward declarations; definitions follow in their original source order. */
-void line_alert(char *text);
-void fadeIn(BITMAP *bmp, int speed);
-void fadeOut(int speed);
-void show_instructions(void);
-int my_alert(char *func, char *txt, int choice, int enter_hint);
-void show_credits(void);
-char *get_version_str(void);
-Treplay *get_demo(void);
-Tcontrol *get_controls(void);
-int new_rand(void);
-inline void new_srand(int s);
-inline void syncProfileFromOptions(void);
-void syncOptionsFromProfile(void);
-int get_gamepad_value(char *dir);
-void load_sound(SAMPLE **dest, char *fname, BITMAP *bmp, int y);
-void draw_progress_bar(void);
-void take_screenshot(BITMAP *bmp);
-void open_web_browser(const char *pURL);
-void load_new_ad_image(void);
-int ok_to_play(void);
-void switchedFromProgram(void);
-void switchedToProgram(void);
-void clickedCloseButton(void);
-void testWindowResolution(void);
-inline int is_custom_replay(Treplay *r);
-int new_game(void);
-int show_name(char *name, int attribs);
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-void play_jump_sound(Tplayer *p);
-void handle_player_input(Tcontrol *control);
-void play_menu_move(void);
-void play_menu_select(void);
-void drawSlot(BITMAP *dst, int x, int y, char *title, char *text, int color);
-void stopGameMusic(void);
-void replaceBadCharacters(char *string, char newChar);
-void blit_to_screen(BITMAP *bmp);
-void draw_reward(BITMAP *bmp);
-void replay_menu_callback(void);
-void main_menu_callback(void);
-int do_replay_menu(void);
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ);
-void force_create_profile(void);
-void startMenuMusic(void);
-void stopMenuMusic(void);
-void checkMenuFocus(void);
-int _mangled_main(int argc, char **argv);
-void draw_frame(BITMAP *dst);
-int play(void);
-int get_string(BITMAP *bmp, char *string, int w, int max_chars, FONT *f, int pos_x, int pos_y, int colour, int bg_color);
-void pwd_garble_string(char *str, int k);
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy);
-void datafile_callback_slow(DATAFILE *d);
-void datafile_callback(DATAFILE *d);
-void color_map_callback(int pos);
-SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id);
-void log2file(const char *format, ...);
-void end_game(void);
-void uninit_game(void);
-void save_config(void);
-void change_profile(void);
-inline void update_reward(void);
-void myDeleteFile(char *path, char *file);
-void set_current_avatar(void);
-void update_frame(void);
-int check_dir(const char *filename, int attrib, void *param);
-int load_character(const char *filename, int attrib, void *param);
-void for_each_directory(const char *basedir, int (*cb)(const char *filename, int attrib, void *param));
-void run_demo(char *file_name);
-int add_profile(const char *filename, int attrib, void *param);
-int rebuild_profile_list(Tavailable_profile **profs);
-BITMAP *loadScrambled(char *fileName);
-int check_beta_tester(void);
-int check_characters(void);
-void startGameMusic(void);
-int start_reward(int lev);
-void handle_player_collision_original(int lastX, int lastY);
-void handle_player_collision_old(int lastX, int lastY);
-void handle_player_collision_vector(int lastX, int lastY);
-void handle_player_collision_vector_2(int lastX, int lastY);
-void handle_player_collision_combo(int lastX, int lastY);
-int init_game(int argc, char **argv);
-
-/* Forward declarations; definitions follow in their original source order. */
-void line_alert(char *text);
-void fadeIn(BITMAP *bmp, int speed);
-void fadeOut(int speed);
-void show_instructions(void);
-int my_alert(char *func, char *txt, int choice, int enter_hint);
-void show_credits(void);
-char *get_version_str(void);
-Treplay *get_demo(void);
-Tcontrol *get_controls(void);
-int new_rand(void);
-inline void new_srand(int s);
-inline void syncProfileFromOptions(void);
-void syncOptionsFromProfile(void);
-int get_gamepad_value(char *dir);
-void load_sound(SAMPLE **dest, char *fname, BITMAP *bmp, int y);
-void draw_progress_bar(void);
-void take_screenshot(BITMAP *bmp);
-void open_web_browser(const char *pURL);
-void load_new_ad_image(void);
-int ok_to_play(void);
-void switchedFromProgram(void);
-void switchedToProgram(void);
-void clickedCloseButton(void);
-void testWindowResolution(void);
-inline int is_custom_replay(Treplay *r);
-int new_game(void);
-int show_name(char *name, int attribs);
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-void play_jump_sound(Tplayer *p);
-void handle_player_input(Tcontrol *control);
-void play_menu_move(void);
-void play_menu_select(void);
-void drawSlot(BITMAP *dst, int x, int y, char *title, char *text, int color);
-void stopGameMusic(void);
-void replaceBadCharacters(char *string, char newChar);
-void blit_to_screen(BITMAP *bmp);
-void draw_reward(BITMAP *bmp);
-void replay_menu_callback(void);
-void main_menu_callback(void);
-int do_replay_menu(void);
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ);
-void force_create_profile(void);
-void startMenuMusic(void);
-void stopMenuMusic(void);
-void checkMenuFocus(void);
-int _mangled_main(int argc, char **argv);
-void draw_frame(BITMAP *dst);
-int play(void);
-int get_string(BITMAP *bmp, char *string, int w, int max_chars, FONT *f, int pos_x, int pos_y, int colour, int bg_color);
-void pwd_garble_string(char *str, int k);
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy);
-void datafile_callback_slow(DATAFILE *d);
-void datafile_callback(DATAFILE *d);
-void color_map_callback(int pos);
-SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id);
-void log2file(const char *format, ...);
-void end_game(void);
-void uninit_game(void);
-void save_config(void);
-void change_profile(void);
-inline void update_reward(void);
-void myDeleteFile(char *path, char *file);
-void set_current_avatar(void);
-void update_frame(void);
-int check_dir(const char *filename, int attrib, void *param);
-int load_character(const char *filename, int attrib, void *param);
-void for_each_directory(const char *basedir, int (*cb)(const char *filename, int attrib, void *param));
-void run_demo(char *file_name);
-int add_profile(const char *filename, int attrib, void *param);
-int rebuild_profile_list(Tavailable_profile **profs);
-BITMAP *loadScrambled(char *fileName);
-int check_beta_tester(void);
-int check_characters(void);
-void startGameMusic(void);
-int start_reward(int lev);
-void handle_player_collision_original(int lastX, int lastY);
-void handle_player_collision_old(int lastX, int lastY);
-void handle_player_collision_vector(int lastX, int lastY);
-void handle_player_collision_vector_2(int lastX, int lastY);
-void handle_player_collision_combo(int lastX, int lastY);
-int init_game(int argc, char **argv);
-
-/* Forward declarations; definitions follow in their original source order. */
-void line_alert(char *text);
-void fadeIn(BITMAP *bmp, int speed);
-void fadeOut(int speed);
-void show_instructions(void);
-int my_alert(char *func, char *txt, int choice, int enter_hint);
-void show_credits(void);
-char *get_version_str(void);
-Treplay *get_demo(void);
-Tcontrol *get_controls(void);
-int new_rand(void);
-inline void new_srand(int s);
-inline void syncProfileFromOptions(void);
-void syncOptionsFromProfile(void);
-int get_gamepad_value(char *dir);
-void load_sound(SAMPLE **dest, char *fname, BITMAP *bmp, int y);
-void draw_progress_bar(void);
-void take_screenshot(BITMAP *bmp);
-void open_web_browser(const char *pURL);
-void load_new_ad_image(void);
-int ok_to_play(void);
-void switchedFromProgram(void);
-void switchedToProgram(void);
-void clickedCloseButton(void);
-void testWindowResolution(void);
-inline int is_custom_replay(Treplay *r);
-int new_game(void);
-int show_name(char *name, int attribs);
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-void play_jump_sound(Tplayer *p);
-void handle_player_input(Tcontrol *control);
-void play_menu_move(void);
-void play_menu_select(void);
-void drawSlot(BITMAP *dst, int x, int y, char *title, char *text, int color);
-void stopGameMusic(void);
-void replaceBadCharacters(char *string, char newChar);
-void blit_to_screen(BITMAP *bmp);
-void draw_reward(BITMAP *bmp);
-void replay_menu_callback(void);
-void main_menu_callback(void);
-int do_replay_menu(void);
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ);
-void force_create_profile(void);
-void startMenuMusic(void);
-void stopMenuMusic(void);
-void checkMenuFocus(void);
-int _mangled_main(int argc, char **argv);
-void draw_frame(BITMAP *dst);
-int play(void);
-int get_string(BITMAP *bmp, char *string, int w, int max_chars, FONT *f, int pos_x, int pos_y, int colour, int bg_color);
-void pwd_garble_string(char *str, int k);
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy);
-void datafile_callback_slow(DATAFILE *d);
-void datafile_callback(DATAFILE *d);
-void color_map_callback(int pos);
-SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id);
-void log2file(const char *format, ...);
-void end_game(void);
-void uninit_game(void);
-void save_config(void);
-void change_profile(void);
-inline void update_reward(void);
-void myDeleteFile(char *path, char *file);
-void set_current_avatar(void);
-void update_frame(void);
-int check_dir(const char *filename, int attrib, void *param);
-int load_character(const char *filename, int attrib, void *param);
-void for_each_directory(const char *basedir, int (*cb)(const char *filename, int attrib, void *param));
-void run_demo(char *file_name);
-int add_profile(const char *filename, int attrib, void *param);
-int rebuild_profile_list(Tavailable_profile **profs);
-BITMAP *loadScrambled(char *fileName);
-int check_beta_tester(void);
-int check_characters(void);
-void startGameMusic(void);
-int start_reward(int lev);
-void handle_player_collision_original(int lastX, int lastY);
-void handle_player_collision_old(int lastX, int lastY);
-void handle_player_collision_vector(int lastX, int lastY);
-void handle_player_collision_vector_2(int lastX, int lastY);
-void handle_player_collision_combo(int lastX, int lastY);
-int init_game(int argc, char **argv);
-
-/* Forward declarations; definitions follow in their original source order. */
-void line_alert(char *text);
-void fadeIn(BITMAP *bmp, int speed);
-void fadeOut(int speed);
-void show_instructions(void);
-int my_alert(char *func, char *txt, int choice, int enter_hint);
-void show_credits(void);
-char *get_version_str(void);
-Treplay *get_demo(void);
-Tcontrol *get_controls(void);
-int new_rand(void);
-inline void new_srand(int s);
-inline void syncProfileFromOptions(void);
-void syncOptionsFromProfile(void);
-int get_gamepad_value(char *dir);
-void load_sound(SAMPLE **dest, char *fname, BITMAP *bmp, int y);
-void draw_progress_bar(void);
-void take_screenshot(BITMAP *bmp);
-void open_web_browser(const char *pURL);
-void load_new_ad_image(void);
-int ok_to_play(void);
-void switchedFromProgram(void);
-void switchedToProgram(void);
-void clickedCloseButton(void);
-void testWindowResolution(void);
-inline int is_custom_replay(Treplay *r);
-int new_game(void);
-int show_name(char *name, int attribs);
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-void play_jump_sound(Tplayer *p);
-void handle_player_input(Tcontrol *control);
-void play_menu_move(void);
-void play_menu_select(void);
-void drawSlot(BITMAP *dst, int x, int y, char *title, char *text, int color);
-void stopGameMusic(void);
-void replaceBadCharacters(char *string, char newChar);
-void blit_to_screen(BITMAP *bmp);
-void draw_reward(BITMAP *bmp);
-void replay_menu_callback(void);
-void main_menu_callback(void);
-int do_replay_menu(void);
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ);
-void force_create_profile(void);
-void startMenuMusic(void);
-void stopMenuMusic(void);
-void checkMenuFocus(void);
-int _mangled_main(int argc, char **argv);
-void draw_frame(BITMAP *dst);
-int play(void);
-int get_string(BITMAP *bmp, char *string, int w, int max_chars, FONT *f, int pos_x, int pos_y, int colour, int bg_color);
-void pwd_garble_string(char *str, int k);
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy);
-void datafile_callback_slow(DATAFILE *d);
-void datafile_callback(DATAFILE *d);
-void color_map_callback(int pos);
-SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id);
-void log2file(const char *format, ...);
-void end_game(void);
-void uninit_game(void);
-void save_config(void);
-void change_profile(void);
-inline void update_reward(void);
-void myDeleteFile(char *path, char *file);
-void set_current_avatar(void);
-void update_frame(void);
-int check_dir(const char *filename, int attrib, void *param);
-int load_character(const char *filename, int attrib, void *param);
-void for_each_directory(const char *basedir, int (*cb)(const char *filename, int attrib, void *param));
-void run_demo(char *file_name);
-int add_profile(const char *filename, int attrib, void *param);
-int rebuild_profile_list(Tavailable_profile **profs);
-BITMAP *loadScrambled(char *fileName);
-int check_beta_tester(void);
-int check_characters(void);
-void startGameMusic(void);
-int start_reward(int lev);
-void handle_player_collision_original(int lastX, int lastY);
-void handle_player_collision_old(int lastX, int lastY);
-void handle_player_collision_vector(int lastX, int lastY);
-void handle_player_collision_vector_2(int lastX, int lastY);
-void handle_player_collision_combo(int lastX, int lastY);
-int init_game(int argc, char **argv);
-
-/* Forward declarations; definitions follow in their original source order. */
-void line_alert(char *text);
-void fadeIn(BITMAP *bmp, int speed);
-void fadeOut(int speed);
-void show_instructions(void);
-int my_alert(char *func, char *txt, int choice, int enter_hint);
-void show_credits(void);
-char *get_version_str(void);
-Treplay *get_demo(void);
-Tcontrol *get_controls(void);
-int new_rand(void);
-inline void new_srand(int s);
-inline void syncProfileFromOptions(void);
-void syncOptionsFromProfile(void);
-int get_gamepad_value(char *dir);
-void load_sound(SAMPLE **dest, char *fname, BITMAP *bmp, int y);
-void draw_progress_bar(void);
-void take_screenshot(BITMAP *bmp);
-void open_web_browser(const char *pURL);
-void load_new_ad_image(void);
-int ok_to_play(void);
-void switchedFromProgram(void);
-void switchedToProgram(void);
-void clickedCloseButton(void);
-void testWindowResolution(void);
-inline int is_custom_replay(Treplay *r);
-int new_game(void);
-int show_name(char *name, int attribs);
-void play_sound(SAMPLE *s, int pitch, int please_pan);
-void play_jump_sound(Tplayer *p);
-void handle_player_input(Tcontrol *control);
-void play_menu_move(void);
-void play_menu_select(void);
-void drawSlot(BITMAP *dst, int x, int y, char *title, char *text, int color);
-void stopGameMusic(void);
-void replaceBadCharacters(char *string, char newChar);
-void blit_to_screen(BITMAP *bmp);
-void draw_reward(BITMAP *bmp);
-void replay_menu_callback(void);
-void main_menu_callback(void);
-int do_replay_menu(void);
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ);
-void force_create_profile(void);
-void startMenuMusic(void);
-void stopMenuMusic(void);
-void checkMenuFocus(void);
-int _mangled_main(int argc, char **argv);
-void draw_frame(BITMAP *dst);
-int play(void);
-int get_string(BITMAP *bmp, char *string, int w, int max_chars, FONT *f, int pos_x, int pos_y, int colour, int bg_color);
-void pwd_garble_string(char *str, int k);
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy);
-void datafile_callback_slow(DATAFILE *d);
-void datafile_callback(DATAFILE *d);
-void color_map_callback(int pos);
-SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id);
-void log2file(const char *format, ...);
-void end_game(void);
-void uninit_game(void);
-void save_config(void);
-void change_profile(void);
-inline void update_reward(void);
-void myDeleteFile(char *path, char *file);
-void set_current_avatar(void);
-void update_frame(void);
-int check_dir(const char *filename, int attrib, void *param);
-int load_character(const char *filename, int attrib, void *param);
-void for_each_directory(const char *basedir, int (*cb)(const char *filename, int attrib, void *param));
-void run_demo(char *file_name);
-int add_profile(const char *filename, int attrib, void *param);
-int rebuild_profile_list(Tavailable_profile **profs);
-BITMAP *loadScrambled(char *fileName);
-int check_beta_tester(void);
-int check_characters(void);
-void startGameMusic(void);
-int start_reward(int lev);
-void handle_player_collision_original(int lastX, int lastY);
-void handle_player_collision_old(int lastX, int lastY);
-void handle_player_collision_vector(int lastX, int lastY);
-void handle_player_collision_vector_2(int lastX, int lastY);
-void handle_player_collision_combo(int lastX, int lastY);
-int init_game(int argc, char **argv);
 
 /* Forward declarations; definitions follow in their original source order. */
 void log2file(const char *format, ...);
@@ -2098,8 +790,12 @@ void for_each_directory(const char *basedir,
                         int (*cb)(const char *filename, int attrib, void *param))
 {
     char dir_and_wildcard[256];
-    strncpy(dir_and_wildcard, basedir, sizeof(dir_and_wildcard));
-    strcat(dir_and_wildcard, "*");
+    size_t length = strlen(basedir);
+    if (length > sizeof(dir_and_wildcard) - 2)
+        return;
+    memcpy(dir_and_wildcard, basedir, length);
+    memcpy(dir_and_wildcard + length, "*", 2);
+
     for_each_file_ex(dir_and_wildcard, FA_DIREC, 0, cb, NULL);
 }
 
@@ -2284,7 +980,7 @@ SAMPLE *getSampleFromOggDatafile(DATAFILE *df, int id)
 
 int get_gamepad_value(char *dir)
 {
-    char *action = get_config_string(NULL, dir, "nothing");
+    const char *action = get_config_string(NULL, dir, "nothing");
     if (!stricmp(action, "up"))
         return 4;
     if (!stricmp(action, "down"))
@@ -2365,7 +1061,7 @@ void open_web_browser(const char *pURL)
     port_open_url(pURL);
 }
 
-/* Partial recovery of main.c:1375, 0x40e7dc..0x40fe78.  The oracle starts
+/* The oracle starts
  * with packfile/network state, command-line processing, and the platform
  * subsystems before it exposes the datafile-backed game globals. */
 int init_game(int argc, char **argv)
@@ -2944,7 +1640,7 @@ void blit_to_screen(BITMAP *bmp)
     release_screen();
 }
 
-/* Partial recovery of main.c:2320, 0x4070fc..0x407341.  The two paths are
+/* The two paths are
  * distinguished by the original eye-candy option: rectangular scaling for
  * flash mode 1 and fixed-point rotation/scaling for mode 0. */
 void draw_reward(BITMAP *bmp)
@@ -3016,7 +1712,7 @@ void play_jump_sound(Tplayer *p)
         play_sound(custom.jump_sound[0], 1, 1);
 }
 
-/* Partial recovery of main.c, 0x40b3e4..0x40b6bc.  This is the oracle's
+/* This is the oracle's
  * normal-control path; replay control recording remains to be restored. */
 void handle_player_input(Tcontrol *control)
 {
@@ -3108,13 +1804,11 @@ void handle_player_input(Tcontrol *control)
     }
 }
 
-/* Partial recovery of main.c:2490, 0x40929c..0x40b3e4.  This keeps the
- * oracle's renderer phases in source: floor plane, animated character,
- * particles, rewards, advertising image, and score/status overlays. */
+/* Draw the software frame and capture the same pose for the modern renderer. */
 void draw_frame(BITMAP *bmp)
-{ int x, y;
-    int p_im;
-    int flip;
+{
+    int x, y;
+    port_snapshot_pre();
 
     int cx, cy;
     int ls;
@@ -3124,19 +1818,19 @@ void draw_frame(BITMAP *bmp)
 
     frame_count++;
 
-
     int max_bg_id = 2;
-    if (ply[player_id]->level > 200) max_bg_id = 3;
-    if (ply[player_id]->level > 350) max_bg_id = 4;
-    if (ply[player_id]->level > 600) max_bg_id = 5;
-
+    if (ply[player_id]->level > 200)
+        max_bg_id = 3;
+    if (ply[player_id]->level > 350)
+        max_bg_id = 4;
+    if (ply[player_id]->level > 600)
+        max_bg_id = 5;
 
     while (map.offset / 256 > last_stripe_y) {
         last_stripe_y++;
 
-
-        bg_stripe_ids[4] = bg_stripe_ids[3]; bg_stripe_ids[3] = bg_stripe_ids[2]; bg_stripe_ids[2] = bg_stripe_ids[1]; bg_stripe_ids[1] = bg_stripe_ids[0];
-
+        for (ls = 3; ls >= 0; --ls)
+            bg_stripe_ids[ls + 1] = bg_stripe_ids[ls];
 
         if (new_rand() % 100 > 40)
             bg_stripe_ids[0] = 0;
@@ -3148,30 +1842,22 @@ void draw_frame(BITMAP *bmp)
         }
     }
 
-
-
     for (ls = -1; ls < 4; ls++)
-        blit(data[bg_stripe_ids[ls + 1] + 1].dat, bmp, 0, 0, 37, ls * 128 + (map.offset % 256) / 2, ((BITMAP *)data[bg_stripe_ids[ls + 1] + 1].dat)->w, ((BITMAP *)data[bg_stripe_ids[ls + 1] + 1].dat)->h);
-
-
-
-
-
-
-
-
-
+        blit(data[bg_stripe_ids[ls + 1] + 1].dat, bmp, 0, 0, 37, ls * 128 + (map.offset % 256) / 2,
+             ((BITMAP *)data[bg_stripe_ids[ls + 1] + 1].dat)->w,
+             ((BITMAP *)data[bg_stripe_ids[ls + 1] + 1].dat)->h);
 
     if (hurry_y > -100 && hurry_y < 480 && options.flash != 2)
         draw_sprite(bmp, data[67].dat, 320 - ((BITMAP *)data[67].dat)->w / 2, hurry_y);
 
-
-
-
-    for (y = 31; y >= 0; y--) { cx = 464 - y * 16;
+    for (y = 31; y >= 0; y--) {
+        cx = 464 - y * 16;
         if (!map.room[y].empty) {
-            int f = fo + map.room[y].tiles * 3; if (f > 44) f = 44;
-            if (map.room[y].level > 4999) f += 3;
+            int f = fo + map.room[y].tiles * 3;
+            if (f > 44)
+                f = 44;
+            if (map.room[y].level > 4999)
+                f += 3;
             x = map.room[y].start_tile;
             draw_sprite(bmp, data[f].dat, x * 16 - 5, cx + (map.offset % 16) - 6);
             x++;
@@ -3181,18 +1867,24 @@ void draw_frame(BITMAP *bmp)
             }
             draw_sprite(bmp, data[f + 2].dat, x * 16, cx + (map.offset % 16) - 6);
 
-            if (debug && key[KEY_F2]) textprintf_ex(bmp, font, 520, cx + (map.offset % 16), 15, -1, "%d", (map.room[y].level - 1) / 5);
+            if (debug && key[KEY_F2])
+                textprintf_ex(bmp, font, 520, cx + (map.offset % 16), 15, -1, "%d",
+                              (map.room[y].level - 1) / 5);
         }
         if (map.room[y].sign) {
-            int s = so + map.room[y].tiles; if (s > 110) s = 110;
-            if (map.room[y].level > 4999) s++;
+            int s = so + map.room[y].tiles;
+            if (s > 110)
+                s = 110;
+            if (map.room[y].level > 4999)
+                s++;
             int sy = cx + (map.offset % 16) + 10;
             int sw = ((BITMAP *)data[s].dat)->w;
             cy = (map.room[y].start_tile + (map.room[y].end_tile - map.room[y].start_tile) / 2) * 16;
             draw_sprite(bmp, data[s].dat, cy, sy);
             int c1 = makecol(255, 255, 255);
             int c2 = makecol(55, 55, 55);
-            cy += sw / 2; textprintf_centre_ex(bmp, data[54].dat, cy + 1, sy + 7, c2, -1, "%d", map.room[y].sign);
+            cy += sw / 2;
+            textprintf_centre_ex(bmp, data[54].dat, cy + 1, sy + 7, c2, -1, "%d", map.room[y].sign);
             textprintf_centre_ex(bmp, data[54].dat, cy + 2, sy + 6, c2, -1, "%d", map.room[y].sign);
             textprintf_centre_ex(bmp, data[54].dat, cy, sy + 6, c2, -1, "%d", map.room[y].sign);
             textprintf_centre_ex(bmp, data[54].dat, cy + 1, sy + 5, c2, -1, "%d", map.room[y].sign);
@@ -3200,168 +1892,58 @@ void draw_frame(BITMAP *bmp)
         }
     }
 
-
     for (fo = 0; fo < 512; fo++)
         if (stars[fo].intensity)
-            draw_sprite(swap_screen, data[stars[fo].color + 117].dat, fixtoi(stars[fo].x), fixtoi(stars[fo].y));
+            draw_sprite(swap_screen, data[stars[fo].color + 117].dat, fixtoi(stars[fo].x),
+                        fixtoi(stars[fo].y));
 
-
-
-
-
-
-    p_im = 6; if (!ply[player_id]->status) p_im = 1;
-    if (ply[player_id]->status == 3 && ply[player_id]->sy > 3.0) p_im = 7;
-    if (ply[player_id]->status == 2 && ply[player_id]->sy > 3.0) p_im = 7;
-    if (ply[player_id]->status == 1 && ply[player_id]->sy < -3.0) p_im = 5;
-
-if (!ply[player_id]->status) if (!ply[player_id]->status) if (!ply[player_id]->status) { if (ABS(ply[player_id]->sx) < 0.02) p_im = 0; }
-    if (p_im >= 5 && p_im <= 7 && ABS(ply[player_id]->sx) < 0.01) p_im = 8;
-
-    if (p_im != 1 || ABS(ply[player_id]->sx) < 0.2) ply[player_id]->frame = 0;
+    Tplayer *player = ply[player_id];
+    PlayerPose pose = player_pose(player, custom.frame, map.offset, &logic_count);
+    BITMAP *sprite = custom.frame[pose.image];
+    int px = (int)player->x + pose.ox;
+    int py = (int)player->y + pose.oy;
+    if (pose.rotating)
+        rotate_sprite(bmp, sprite, px, py, player->angle);
+    else if (pose.flip)
+        draw_sprite_h_flip(bmp, sprite, px, py);
     else
-    if (ply[player_id]->frame > 3) ply[player_id]->frame = 0;
-
-
-
-
-
-    BITMAP *customFrame = custom.frame[0];
-    int oy = 1 - customFrame->h;
-    int ox = 0;
-
-    if (!p_im) {
-
-        if (ply[player_id]->edge) {
-            if (logic_count & 8) p_im = 13; else p_im = 14;
-
-
-            customFrame = custom.frame[p_im];
-
-            if (ply[player_id]->edge == 2)
-                draw_sprite_h_flip(bmp, customFrame, (int)ply[player_id]->x - customFrame->w + 11, (int)ply[player_id]->y + oy);
-
-
-
-
-            else
-                draw_sprite(bmp, customFrame, (int)ply[player_id]->x - 11, (int)ply[player_id]->y + oy);
-        }
-        else {
-
-
-            if (map.offset > 200 && ply[player_id]->y > 400.0) customFrame = custom.frame[11];
-            else if (logic_count <= 11) if (logic_count <= 11) customFrame = custom.frame[9];
-            else if (logic_count > 24)
-                if (logic_count <= 36) customFrame = custom.frame[10];
-
-
-
-            ox = -(customFrame->w / 2);
-
-            if (ply[player_id]->sx > 0.0) draw_sprite(bmp, customFrame, (int)ply[player_id]->x + ox, (int)ply[player_id]->y + oy); else draw_sprite_h_flip(bmp, customFrame, (int)ply[player_id]->x + ox, (int)ply[player_id]->y + oy);
-        }
-    }
-    else {
-
-        if (ply[player_id]->rotate) {
-            customFrame = custom.frame[12]; cx = customFrame->w / 2;
-            rotate_sprite(bmp, customFrame, (int)ply[player_id]->x - cx, (int)ply[player_id]->y - 8 - custom.frame[0]->h, ply[player_id]->angle);
-
-
-        } else {
-            customFrame = custom.frame[p_im + ply[player_id]->frame];
-            ox = -(customFrame->w / 2);
-            if (ply[player_id]->sx > 0.0) draw_sprite(bmp, customFrame, (int)ply[player_id]->x + ox, (int)ply[player_id]->y + oy); else draw_sprite_h_flip(bmp, customFrame, (int)ply[player_id]->x + ox, (int)ply[player_id]->y + oy);
-        }
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        draw_sprite(bmp, sprite, px, py);
 
     for (ls = -1; ls < 4; ls++) {
-        draw_sprite(bmp, data[100].dat, 565, ls * 124 + (int)((map.offset % 84) * 1.476)); draw_sprite_h_flip(bmp, data[100].dat, -57, ls * 124 + (int)((map.offset % 84) * 1.476));
+        draw_sprite(bmp, data[100].dat, 565, ls * 124 + (int)((map.offset % 84) * 1.476));
+        draw_sprite_h_flip(bmp, data[100].dat, -57, ls * 124 + (int)((map.offset % 84) * 1.476));
     }
-
-
-
 
     draw_sprite(bmp, data[16].dat, 22, 100);
     if (ply[player_id]->in_combo) {
-        blit(data[15].dat, bmp, 0, 100 - ply[player_id]->in_combo, 33, 219 - ply[player_id]->in_combo, 16, ply[player_id]->in_combo);
+        blit(data[15].dat, bmp, 0, 100 - ply[player_id]->in_combo, 33, 219 - ply[player_id]->in_combo, 16,
+             ply[player_id]->in_combo);
         draw_sprite(bmp, data[14].dat, -8, 210);
         textprintf_centre_ex(bmp, data[50].dat, 42, 210, -1, -1, "%d", ply[player_id]->acc_level);
-    }
-    else if (reward_time) if (reward_time) if (reward_time) {
+    } else if (reward_time) {
         draw_sprite(bmp, data[14].dat, -8, 210);
         textprintf_centre_ex(bmp, data[50].dat, 42, 210, -1, -1, "%d", ply[player_id]->latest_combo);
     }
 
-
-    if (hurry_y < 251 || hurry_y > 479) { cx = 0; cy = 0; } else { cx = logic_count % 3 - 1; cy = (logic_count + 1) % 3 - 1; }
+    if (hurry_y < 251 || hurry_y > 479) {
+        cx = 0;
+        cy = 0;
+    } else {
+        cx = logic_count % 3 - 1;
+        cy = (logic_count + 1) % 3 - 1;
+    }
     draw_sprite(bmp, data[12].dat, cx + 6, cy + 10);
-    if (hurry_y >= 201 && hurry_y <= 479) { cx = (logic_count + 2) % 3 - 1; cy = (logic_count + 3) % 3 - 1; }
-    rotate_sprite(bmp, data[13].dat, cx + 34, cy + 28, clock_angle ? ftofix((clock_angle % 1500) * 0.1706666) : 0);
+    if (hurry_y >= 201 && hurry_y <= 479) {
+        cx = (logic_count + 2) % 3 - 1;
+        cy = (logic_count + 3) % 3 - 1;
+    }
+    rotate_sprite(bmp, data[13].dat, cx + 34, cy + 28,
+                  clock_angle ? ftofix((clock_angle % 1500) * 0.1706666) : 0);
     if (reward_time)
         draw_reward(swap_screen);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    textprintf_ex(bmp, data[52].dat, 8, 440, -1, -1, "score: %d", ply[player_id]->level * 10 + ply[player_id]->score);
-
+    textprintf_ex(bmp, data[52].dat, 8, 440, -1, -1, "score: %d",
+                  ply[player_id]->level * 10 + ply[player_id]->score);
 
     if (!recording) {
         char myBuf[256];
@@ -3373,7 +1955,6 @@ if (!ply[player_id]->status) if (!ply[player_id]->status) if (!ply[player_id]->s
             textprintf_ex(bmp, data[53].dat, myPos + 1, 5, makecol(0, 0, 0), -1, "REPLAY");
             textprintf_ex(bmp, data[53].dat, myPos, 4, makecol(255, 255, 255), -1, "REPLAY");
         }
-
 
         if (is_playing_custom_game) {
             sprintf(myBuf, "%s Floors", floor_size_selection.caption[demo->floor_size]);
@@ -3392,28 +1973,37 @@ if (!ply[player_id]->status) if (!ply[player_id]->status) if (!ply[player_id]->s
             textout_ex(bmp, data[53].dat, myBuf, myPos, 35, makecol(255, 255, 255), -1);
         }
 
-
-
         BITMAP *vcr = data[127].dat;
-        myPos = rec_pos; int len = demo->size;
+        int progress = demo->size > 0 ? (int)((long long)rec_pos * 117 / demo->size) : 0;
 
         x = 635 - vcr->w;
         y = 475 - vcr->h;
         draw_sprite(bmp, vcr, x, y);
         if (!ply[player_id]->dead) {
-            if (is_left(&ctrl)) draw_sprite(bmp, data[128].dat, x + 97, y + 5);
-            if (is_fire(&ctrl)) draw_sprite(bmp, data[130].dat, x + 107, y + 5);
-            if (is_right(&ctrl)) draw_sprite(bmp, data[129].dat, x + 117, y + 5);
+            if (is_left(&ctrl))
+                draw_sprite(bmp, data[128].dat, x + 97, y + 5);
+            if (is_fire(&ctrl))
+                draw_sprite(bmp, data[130].dat, x + 107, y + 5);
+            if (is_right(&ctrl))
+                draw_sprite(bmp, data[129].dat, x + 117, y + 5);
         }
         cx = y + 10;
-        cy = x + 10; set_clip_rect(bmp, cy, 0, 623, 479);
-        char scrollerText[80];   /* port: name(31) + " - " + comment(41) + NUL = 76; was 70 */
-        sprintf(scrollerText, "%s%s%s", demo->name, demo->comment[0] ? " - " : "", !demo->comment[0] ? "" : demo->comment);
-        textout_ex(bmp, data[53].dat, demo->name, x + 12 - scroll_count / 2, cx + 4, makecol(150, 150, 160), -1);
-        textout_ex(bmp, data[53].dat, demo->name, x + 13 - scroll_count / 2, cx + 4, makecol(200, 200, 210), -1);
+        int clip_x = x + 10;
+        set_clip_rect(bmp, clip_x, 0, 623, 479);
+        char scrollerText[80]; /* port: name(31) + " - " + comment(41) + NUL = 76; was 70 */
+        sprintf(scrollerText, "%s%s%s", demo->name, demo->comment[0] ? " - " : "",
+                !demo->comment[0] ? "" : demo->comment);
+        textout_ex(bmp, data[53].dat, demo->name, x + 12 - scroll_count / 2, cx + 4, makecol(150, 150, 160),
+                   -1);
+        textout_ex(bmp, data[53].dat, demo->name, x + 13 - scroll_count / 2, cx + 4, makecol(200, 200, 210),
+                   -1);
         if (demo->comment[0]) {
-            textout_ex(bmp, data[53].dat, " - ", x + 12 - scroll_count / 2 + text_length(data[53].dat, demo->name), cx + 4, makecol(200, 200, 210), -1);
-            textout_ex(bmp, data[53].dat, demo->comment, x + 30 - scroll_count / 2 + text_length(data[53].dat, demo->name), cx + 4, makecol(200, 200, 210), -1);
+            textout_ex(bmp, data[53].dat, " - ",
+                       x + 12 - scroll_count / 2 + text_length(data[53].dat, demo->name), cx + 4,
+                       makecol(200, 200, 210), -1);
+            textout_ex(bmp, data[53].dat, demo->comment,
+                       x + 30 - scroll_count / 2 + text_length(data[53].dat, demo->name), cx + 4,
+                       makecol(200, 200, 210), -1);
         }
         set_clip_rect(bmp, 0, 0, 639, 479);
 
@@ -3428,39 +2018,40 @@ if (!ply[player_id]->status) if (!ply[player_id]->status) if (!ply[player_id]->s
             }
         }
 
-
-        rect(bmp, cy, cx + 20, cy + (myPos * 117 / len > 116 ? 116 : myPos * 117 / len), cx + 19, makecol(50, 200, 50));
+        rect(bmp, clip_x, cx + 20, clip_x + (progress > 116 ? 116 : progress), cx + 19, makecol(50, 200, 50));
     }
-
 
     if (debug && key[KEY_F2]) {
         textprintf_ex(bmp, font, 0, 0, 15, -1, "FPS:%6d / %d", fps, lps);
         textprintf_ex(bmp, font, 0, 10, 15, -1, "REC:%6d / %d", rec_pos, demo->size);
-        textprintf_ex(bmp, font, 0, 20, 15, -1, "    %6d  (%d) ", demo->data[rec_pos].key_flags, demo->data[rec_pos].cycle_count);
-        textprintf_ex(bmp, font, 200, 0, 15, -1, "POS: %d, %d", (int)ply[player_id]->x, (int)ply[player_id]->y);
+        textprintf_ex(bmp, font, 0, 20, 15, -1, "    %6d  (%d) ", demo->data[rec_pos].key_flags,
+                      demo->data[rec_pos].cycle_count);
+        textprintf_ex(bmp, font, 200, 0, 15, -1, "POS: %d, %d", (int)ply[player_id]->x,
+                      (int)ply[player_id]->y);
         textprintf_ex(bmp, font, 200, 10, 15, -1, " dx: %1.2f", ply[player_id]->sx);
         textprintf_ex(bmp, font, 200, 20, 15, -1, "rjp: %d", options.jump_hold);
         textprintf_ex(bmp, font, 400, 0, 15, -1, "any: %6d %6d %6d", any11, any12, any13);
         textprintf_ex(bmp, font, 400, 10, 15, -1, "any: %6d %6d %6d", any21, any22, any23);
     }
+    port_snapshot_post(pose);
 }
 
 void update_frame(void)
 {
     Tplayer *p;
     if (reward_time) {
-        if (reward_time>60)
-            reward_scale+=3277;
-        if (reward_time<=9)
-            reward_scale-=6554;
+        if (reward_time > 60)
+            reward_scale += 3277;
+        if (reward_time <= 9)
+            reward_scale -= 6554;
         reward_time--;
     }
-    p=ply[player_id];
-    if (p->dead && p->dead<=299)
-        p->dead+=8;
+    p = ply[player_id];
+    if (p->dead && p->dead <= 299)
+        p->dead += 8;
     if (p->edge)
         p->edge_drawn++;
-    if (logic_count%10==0)
+    if (logic_count % 10 == 0)
         p->frame++;
 }
 
@@ -3472,8 +2063,8 @@ void end_game(void)
 
 inline int is_custom_replay(Treplay *r)
 {
-    return r->floor_shrink != 1 || r->floor_size != 1 ||
-           r->start_speed != 5 || r->speed_increase != 1 || r->gravity != 1;
+    return r->floor_shrink != 1 || r->floor_size != 1 || r->start_speed != 5 || r->speed_increase != 1 ||
+           r->gravity != 1;
 }
 
 /* Recovered from the full 0x40dc9c..0x40e10f control-flow range.  The
@@ -3496,8 +2087,7 @@ int new_game(void)
 
     if (!itrcheck) {
         floors.max = profile->best_floor > 999 ? 9 : profile->best_floor / 100;
-        floors.value = floors.max > profile->start_floor ?
-                       profile->start_floor : floors.max;
+        floors.value = floors.max > profile->start_floor ? profile->start_floor : floors.max;
     }
 
     jumpSequence.num = 0;
@@ -3570,8 +2160,7 @@ int new_game(void)
 
     reset_particles(stars);
     log2file(" loading custom character: %s", characters[curr_char].name);
-    init_custom(&custom, characters[curr_char].name,
-                characters[curr_char].uses_datafile);
+    init_custom(&custom, characters[curr_char].name, characters[curr_char].uses_datafile);
     if (!load_frames(&custom))
         return 0;
     load_sounds(&custom);
@@ -3581,8 +2170,7 @@ int new_game(void)
     return 1;
 }
 
-int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy,
-                   int *ix, int *iy)
+int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int *ix, int *iy)
 {
     /* port: x87-exact (port/sim/x87.h).  The historical float variables were
      * never rounded to float: GCC kept r, s and denom in 80-bit registers.
@@ -3595,45 +2183,40 @@ int line_intersect(int ax, int ay, int bx, int by, int cx, int cy, int dx, int d
 
     denom = x87_from_i32((dy - cy) * (bx - ax) + (cx - dx) * (by - ay));
     r = x87_div(x87_from_i32((dx - cx) * (ay - cy) + (cy - dy) * (ax - cx)), denom);
-    if (x87_fucom(zero, r) == 0)      /* 0 > r */
+    if (x87_fucom(zero, r) == 0) /* 0 > r */
         return 0;
     s = x87_div(x87_from_i32((ay - cy) * (bx - ax) + (ay - by) * (ax - cx)), denom);
-    if (x87_fucom(zero, s) == 0)      /* 0 > s */
+    if (x87_fucom(zero, s) == 0) /* 0 > s */
         return 0;
-    if (x87_fucom(r, one) == 0)       /* r > 1 */
+    if (x87_fucom(r, one) == 0) /* r > 1 */
         return 0;
-    if (x87_fucom(s, one) == 0)       /* s > 1 */
+    if (x87_fucom(s, one) == 0) /* s > 1 */
         return 0;
     *ix = ax + x87_to_i32_trunc(x87_add(x87_mul(r, x87_from_i32(bx - ax)), x87_from_f32(0.5f)));
     *iy = ay + x87_to_i32_trunc(x87_add(x87_mul(r, x87_from_i32(by - ay)), x87_from_f32(0.5f)));
     return 1;
 }
 
-/* Partial recovery of main.c, 0x408d08..0x409137.  The normal path is the
+/* The normal path is the
  * oracle's floor-segment intersection; its collision-debug line drawing is
  * intentionally left for the presentation recovery pass. */
 void handle_player_collision_vector(int lastX, int lastY)
 {
     int left, right;
 
-
     int fx1 = 0, fy1, fx2 = 0, fy2;
-
 
     int plx1 = (int)ply[player_id]->x - 11;
     int ply1 = (int)ply[player_id]->y + 1;
     int plx2 = lastX - 11;
     int ply2 = lastY;
 
-
     int prx1 = (int)ply[player_id]->x + 11;
     int pry1 = ply1;
     int prx2 = lastX + 11;
     int pry2 = lastY;
 
-
     int ilx, ily, irx, iry;
-
 
     fy1 = -12345678;
 
@@ -3642,8 +2225,8 @@ void handle_player_collision_vector(int lastX, int lastY)
         getFloorData(&map, lastY, &fy1, &fx1, &fx2);
         if (fy1 == -12345678) {
 
-            if (ply[player_id]->status == 2 ||
-                ply[player_id]->status == 0) ply[player_id]->status = 3;
+            if (ply[player_id]->status == 2 || ply[player_id]->status == 0)
+                ply[player_id]->status = 3;
             fx1 = fx2 = 0;
             return;
         }
@@ -3654,30 +2237,26 @@ void handle_player_collision_vector(int lastX, int lastY)
         int col1 = makecol(255, 0, 0);
         int col2 = makecol(255, 255, 0);
 
-
         line(screen, fx1, fy1, fx2, fy2, col1);
-
 
         line(screen, plx1, ply1, plx2, ply2, col2);
         line(screen, prx1, pry1, prx2, pry2, col2);
     }
 
-
     left = line_intersect(fx1, fy1, fx2, fy2, plx1, ply1, plx2, ply2, &ilx, &ily);
     right = line_intersect(fx1, fy1, fx2, fy2, prx1, pry1, prx2, pry2, &irx, &iry);
 
+    if (left + right == 0 && (ply[player_id]->status == 2 || ply[player_id]->status == 0))
+        ply[player_id]->status = 3;
 
-    if (left + right == 0 && (ply[player_id]->status == 2 ||
-        ply[player_id]->status == 0)) ply[player_id]->status = 3;
-
-    if (left != right) ply[player_id]->edge = left ? 1 : 2;
-    else ply[player_id]->edge = 0;
+    if (left != right)
+        ply[player_id]->edge = left ? 1 : 2;
+    else
+        ply[player_id]->edge = 0;
 
     if (left + right != 0 && (ply[player_id]->status == 2 || ply[player_id]->status == 3)) {
         if (left && right && (ilx < -10000 || irx < -10000 || ilx > 10000 || irx > 10000))
             return;
-
-
 
         play_sound(sounds[8], 1, 1);
         ply[player_id]->status = 0;
@@ -3688,70 +2267,63 @@ void handle_player_collision_vector(int lastX, int lastY)
     }
 }
 
-
-/* Partial recovery of main.c, 0x4088c8..0x408d08.  This variant retries the
+/* This variant retries the
  * floor segment four pixels lower before transitioning to falling state. */
 void handle_player_collision_vector_2(int lastX, int lastY)
 {
     int left, right;
 
-
     int fx1, fy1, fx2, fy2;
-
 
     int plx1 = (int)ply[player_id]->x - 11;
     int ply1 = (int)ply[player_id]->y + 1;
     int plx2 = lastX - 11;
     int ply2 = lastY;
 
-
     int prx1 = (int)ply[player_id]->x + 11;
     int pry1 = ply1;
     int prx2 = lastX + 11;
     int pry2 = lastY;
 
-
     int ilx, ily, irx, iry;
-
 
     int col1 = makecol(255, 0, 0);
     int col2 = makecol(255, 255, 0);
 
-
     fy1 = -12345678;
 
     getFloorData(&map, (int)ply[player_id]->y, &fy1, &fx1, &fx2);
-    if (fy1 == -12345678) if (fy1 == -12345678) {
+    if (fy1 == -12345678) {
         getFloorData(&map, lastY, &fy1, &fx1, &fx2);
-        if (fy1 == -12345678) fx1 = fx2 = 0;
+        if (fy1 == -12345678)
+            fx1 = fx2 = 0;
     }
     fy2 = fy1;
 
-    if (debug) if (debug && key[KEY_F2]) {
+    if (debug && key[KEY_F2]) {
 
         line(screen, fx1, fy1, fx2, fy2, col1);
-
 
         line(screen, plx1, ply1, plx2, ply2, col2);
         line(screen, prx1, pry1, prx2, pry2, col2);
     }
 
-
     left = line_intersect(fx1, fy1, fx2, fy2, plx1, ply1, plx2, ply2, &ilx, &ily);
     right = line_intersect(fx1, fy1, fx2, fy2, prx1, pry1, prx2, pry2, &irx, &iry);
 
-    if (!left && (left == -right || (left == 0 && (right ^ left) == 0))) {
+    if (!left && !right) {
         int snap = 4;
         left = line_intersect(fx1, fy1 + snap, fx2, fy2 + snap, plx1, ply1, plx2, ply2, &ilx, &ily);
         right = line_intersect(fx1, fy1 + snap, fx2, fy2 + snap, prx1, pry1, prx2, pry2, &irx, &iry);
     }
 
+    if (!left && !right && (ply[player_id]->status == 0 || ply[player_id]->status == 2))
+        ply[player_id]->status = 3;
 
-    if (left + right == 0) { if (ply[player_id]->status == 2) ply[player_id]->status = 3;
-        if (ply[player_id]->status == 0) ply[player_id]->status = 3; }
-
-    if (left != right && (right == 0 || left != right)) ply[player_id]->edge = left ? 1 : 2;
-    else ply[player_id]->edge = 0;
+    if (left != right)
+        ply[player_id]->edge = left ? 1 : 2;
+    else
+        ply[player_id]->edge = 0;
 
     if (left + right != 0 && (ply[player_id]->status == 2 || ply[player_id]->status == 3)) {
         play_sound(sounds[8], 1, 1);
@@ -3763,67 +2335,72 @@ void handle_player_collision_vector_2(int lastX, int lastY)
     }
 }
 
+/* All three solid-foot modes use the same height correction. A miss can
+ * transition the player to falling. An ignored hit must still allow the
+ * midpoint sweep or segment test in the modes that have one. */
+static int land_on_floor(int left, int right)
+{
+    Tplayer *p = ply[player_id];
+    if (!left && !right) {
+        if (p->status == 0 || p->status == 2)
+            p->status = 3;
+        return 0;
+    }
+    if (p->status == 1 || p->status == 2)
+        return 0;
+    if (p->status)
+        play_sound(sounds[8], 1, 1);
+    p->status = 0;
+    p->sy = 0;
+    int correction = (left ? left : right) - 9999;
+    p->y = x87_to_f64(x87_sub(x87_from_f64(p->y), x87_from_i32(correction)));
+    p->rotate = 0;
+    p->edge = left == right ? 0 : (left ? 1 : 2);
+    return 1;
+}
 
-/* Partial recovery of main.c, 0x408358..0x4088c8.  Combo mode uses ordinary
- * solid-foot correction first, then a floor-segment landing intersection. */
+static int check_player_feet(void)
+{
+    Tplayer *p = ply[player_id];
+    any11 = is_solid(&map, (int)p->x - 11, (int)p->y);
+    any12 = is_solid(&map, (int)p->x + 11, (int)p->y);
+    any21 = any22 = any23 = 0;
+    return land_on_floor(any11, any12);
+}
+
+/* Combo mode tries solid feet before the floor-segment intersection. */
+
 void handle_player_collision_combo(int lastX, int lastY)
 {
     int left, right;
 
-
     int fx1, fy1, fx2, fy2;
-
 
     int plx1 = (int)ply[player_id]->x - 11;
     int ply1 = (int)ply[player_id]->y + 1;
     int plx2 = lastX - 11;
     int ply2 = lastY;
 
-
     int prx1 = (int)ply[player_id]->x + 11;
     int pry1 = (int)ply[player_id]->y + 1;
     int prx2 = lastX + 11;
     int pry2 = lastY;
 
-
     int ilx, ily, irx, iry;
-
 
     int col1 = makecol(255, 0, 0);
     int col2 = makecol(255, 255, 0);
 
-    int solid1, solid2;
-
-
-    solid1 = is_solid(&map, (int)ply[player_id]->x - 11, (int)ply[player_id]->y);
-    solid2 = is_solid(&map, (int)ply[player_id]->x + 11, (int)ply[player_id]->y);
-    any11 = solid1;
-    any12 = solid2;
-    any21 = any22 = any23 = 0;
-    if (solid1 + solid2 == 0) { if (ply[player_id]->status == 2) ply[player_id]->status = 3;
-        if (ply[player_id]->status == 0) ply[player_id]->status = 3; }
-    else if ((ply[player_id]->status != 1 && ((unsigned char)ply[player_id]->status != 1 || (unsigned short)ply[player_id]->status != 1 || ply[player_id]->status != 1))) if (ply[player_id]->status != 2) {
-        if (ply[player_id]->status) play_sound(sounds[8], 1, 1);
-        ply[player_id]->status = 0;
-        ply[player_id]->sy = 0;
-        if (solid1) { ply[player_id]->y = x87_to_f64(x87_sub(x87_from_f64(ply[player_id]->y), x87_from_i32(solid1 - 9999))); ply[player_id]->rotate = 0; }
-        else {
-            if (solid2) { ply[player_id]->y = x87_to_f64(x87_sub(x87_from_f64(ply[player_id]->y), x87_from_i32(solid2 - 9999))); ply[player_id]->rotate = 0; }
-            if (solid2 == 0 || solid1 + solid2 == 0 || (solid1 ^ solid2) == 0 || (solid1 | solid2) == 0) ply[player_id]->rotate = 0;
-        }
-        if (solid1 != solid2) ply[player_id]->edge = solid1 ? 1 : 2;
-        else ply[player_id]->edge = 0;
+    if (check_player_feet())
         return;
-    }
-
-
 
     fy1 = -12345678;
 
     getFloorData(&map, (int)ply[player_id]->y, &fy1, &fx1, &fx2);
     if (fy1 == -12345678) {
         getFloorData(&map, lastY, &fy1, &fx1, &fx2);
-        if (fy1 == -12345678) fx1 = fx2 = 0;
+        if (fy1 == -12345678)
+            fx1 = fx2 = 0;
     }
     fy2 = fy1;
 
@@ -3831,23 +2408,22 @@ void handle_player_collision_combo(int lastX, int lastY)
 
         line(screen, fx1, fy1, fx2, fy2, col1);
 
-
         line(screen, plx1, ply1, plx2, ply2, col2);
         line(screen, prx1, pry1, prx2, pry2, col2);
     }
 
-
     left = line_intersect(fx1, fy1, fx2, fy2, plx1, ply1, plx2, ply2, &ilx, &ily);
     right = line_intersect(fx1, fy1, fx2, fy2, prx1, pry1, prx2, pry2, &irx, &iry);
 
+    if (left + right == 0 && (ply[player_id]->status == 2 || ply[player_id]->status == 0))
+        ply[player_id]->status = 3;
 
-    if (left + right == 0 && (ply[player_id]->status == 2 ||
-        ply[player_id]->status == 0)) ply[player_id]->status = 3;
+    if (left != right)
+        ply[player_id]->edge = left ? 1 : 2;
+    else
+        ply[player_id]->edge = 0;
 
-    if (left != right) ply[player_id]->edge = left ? 1 : 2;
-    else ply[player_id]->edge = 0;
-
-    if ((left + right != 0 || ((((left + right) & 3) != 0 && ((left + right) & 12) != 0) || (((left + right) & 3) == 0 && (((left + right) & 48) != 0 && ((left + right) & 192) != 0)))) && (ply[player_id]->status == 2 || ply[player_id]->status == 3)) {
+    if ((left || right) && (ply[player_id]->status == 2 || ply[player_id]->status == 3)) {
         play_sound(sounds[8], 1, 1);
         ply[player_id]->status = 0;
         ply[player_id]->sy = 0;
@@ -3861,87 +2437,22 @@ void handle_player_collision_combo(int lastX, int lastY)
  * current feet, then sweeps a midpoint when the player moved downward. */
 void handle_player_collision_old(int lastX, int lastY)
 {
-    int midX, midY, dX, dY;
-    int solid1, solid2;
+    /* Divide the signed motion before adding to round towards the old position. */
+    int midX = lastX + ((int)ply[player_id]->x - lastX) / 2;
+    int midY = lastY + ((int)ply[player_id]->y - lastY) / 2;
+    if (check_player_feet() || midY <= lastY)
+        return;
 
-
-    dX = lastX - (int)ply[player_id]->x; solid1 = dX; if(solid1 < 0) solid1 = (int)(0u-(unsigned)solid1); dX=solid1;
-    dY = lastY - (int)ply[player_id]->y; if (dY < 0) dY = -dY;
-    if ((int)ply[player_id]->x < lastX) midX = lastX - dX / 2;
-    else midX = lastX + (dX >> 1);
-    if ((int)ply[player_id]->y < lastY) midY = lastY - dY / 2;
-    else midY = lastY + dY / 2;
-
-    solid1 = is_solid(&map, (int)ply[player_id]->x - 11, (int)ply[player_id]->y);
-    solid2 = is_solid(&map, (int)ply[player_id]->x + 11, (int)ply[player_id]->y);
-    any11 = solid1;
-    any12 = solid2;
-    any21 = any22 = any23 = 0;
-    if (solid1 + solid2 == 0) { if (ply[player_id]->status == 2) ply[player_id]->status = 3;
-        if (ply[player_id]->status == 0) ply[player_id]->status = 3; }
-    else if (ply[player_id]->status != 1) if (ply[player_id]->status != 2) {
-        if (ply[player_id]->status) play_sound(sounds[8], 1, 1);
-        ply[player_id]->status = 0;
-        ply[player_id]->sy = 0;
-        if (solid1) ply[player_id]->y = x87_to_f64(x87_sub(x87_from_f64(ply[player_id]->y), x87_from_i32(solid1 - 9999)));
-        else if (solid2) ply[player_id]->y = x87_to_f64(x87_sub(x87_from_f64(ply[player_id]->y), x87_from_i32(solid2 - 9999)));
-        ply[player_id]->rotate = 0;
-        if (solid1 != solid2) ply[player_id]->edge = solid1 ? 1 : 2;
-        else ply[player_id]->edge = 0;
-        return; }
-    switch (midY > lastY) {
-        case 1: {
-        solid1 = is_solid(&map, midX - 11, midY);
-        solid2 = is_solid(&map, midX + 11, midY);
-        any21 = solid1;
-        any22 = solid2;
-        if (solid1 + solid2 == 0) { if (ply[player_id]->status == 2) ply[player_id]->status = 3;
-            if (ply[player_id]->status == 0) ply[player_id]->status = 3; }
-        else if ((ply[player_id]->status != 1 || (unsigned char)ply[player_id]->status != 1)) if (ply[player_id]->status != 2) {
-            any23 = 1;
-            if (ply[player_id]->status) play_sound(sounds[8], 1, 1);
-            ply[player_id]->status = 0;
-            ply[player_id]->sy = 0;
-            if (solid1) ply[player_id]->y = x87_to_f64(x87_sub(x87_from_f64(ply[player_id]->y), x87_from_i32(solid1 - 9999)));
-            else if (solid2) ply[player_id]->y = x87_to_f64(x87_sub(x87_from_f64(ply[player_id]->y), x87_from_i32(solid2 - 9999)));
-            ply[player_id]->rotate = 0;
-            if (solid1 != solid2) ply[player_id]->edge = solid1 ? 1 : 2;
-            else ply[player_id]->edge = 0;
-        }
-
-            break;
-        }
-        case 2: any23 = 2; break;
-        case 3: any23 = 3; break;
-        case 0: break;
-        default: break;
-    }
+    any21 = is_solid(&map, midX - 11, midY);
+    any22 = is_solid(&map, midX + 11, midY);
+    any23 = land_on_floor(any21, any22);
 }
 
 void handle_player_collision_original(int lastX, int lastY)
 {
-    int solid1;
-    int solid2;
-
-    solid1 = is_solid(&map, (int)ply[player_id]->x - 11, (int)ply[player_id]->y);
-    solid2 = is_solid(&map, (int)ply[player_id]->x + 11, (int)ply[player_id]->y);
-    any11 = solid1;
-    any12 = solid2;
-    any21 = any22 = any23 = 0;
-    if (solid1 + solid2 == 0) {
-        if (ply[player_id]->status == 2) ply[player_id]->status = 3;
-        if (ply[player_id]->status == 0) ply[player_id]->status = 3;
-    }
-    else if ((ply[player_id]->status != 1 || ((unsigned char)ply[player_id]->status != 1))) if (ply[player_id]->status != 2) {
-        if (ply[player_id]->status) play_sound(sounds[8], 1, 1);
-        ply[player_id]->status = 0;
-        ply[player_id]->sy = 0;
-        if (solid1) ply[player_id]->y = x87_to_f64(x87_sub(x87_from_f64(ply[player_id]->y), x87_from_i32(solid1 - 9999)));
-        else if (solid2) ply[player_id]->y = x87_to_f64(x87_sub(x87_from_f64(ply[player_id]->y), x87_from_i32(solid2 - 9999)));
-        ply[player_id]->rotate = 0;
-        if (solid1 != solid2) ply[player_id]->edge = solid1 ? 1 : 2;
-        else ply[player_id]->edge = 0;
-    }
+    (void)lastX;
+    (void)lastY;
+    check_player_feet();
 }
 
 void fadeIn(BITMAP *bmp, int speed)
@@ -3949,13 +2460,13 @@ void fadeIn(BITMAP *bmp, int speed)
     int a;
     BITMAP *mybmp;
 
-    mybmp=create_bitmap(SCREEN_W,SCREEN_H);
-    for (a=255;a>0;a-=speed) {
-        cycle_count=0;
-        draw_sprite(mybmp,bmp,0,0);
-        set_trans_blender(0,0,0,a);
-        drawing_mode(DRAW_MODE_TRANS,0,0,0);
-        rectfill(mybmp,0,0,SCREEN_W,SCREEN_H,makecol(0,0,0));
+    mybmp = create_bitmap(SCREEN_W, SCREEN_H);
+    for (a = 255; a > 0; a -= speed) {
+        cycle_count = 0;
+        draw_sprite(mybmp, bmp, 0, 0);
+        set_trans_blender(0, 0, 0, a);
+        drawing_mode(DRAW_MODE_TRANS, 0, 0, 0);
+        rectfill(mybmp, 0, 0, SCREEN_W, SCREEN_H, makecol(0, 0, 0));
         solid_mode();
         blit_to_screen(mybmp);
         port_wait_tick();
@@ -3968,52 +2479,49 @@ void fadeOut(int speed)
     int a;
     BITMAP *bmp;
 
-    bmp=create_bitmap(SCREEN_W,SCREEN_H);
-    blit(screen,bmp,0,0,0,0,SCREEN_W,SCREEN_H);
-    for (a=255;a>0;a-=speed) {
-        cycle_count=0;
-        draw_sprite(swap_screen,bmp,0,0);
-        set_trans_blender(0,0,0,255-a);
-        drawing_mode(DRAW_MODE_TRANS,0,0,0);
-        rectfill(swap_screen,0,0,SCREEN_W,SCREEN_H,makecol(0,0,0));
+    bmp = create_bitmap(SCREEN_W, SCREEN_H);
+    blit(screen, bmp, 0, 0, 0, 0, SCREEN_W, SCREEN_H);
+    for (a = 255; a > 0; a -= speed) {
+        cycle_count = 0;
+        draw_sprite(swap_screen, bmp, 0, 0);
+        set_trans_blender(0, 0, 0, 255 - a);
+        drawing_mode(DRAW_MODE_TRANS, 0, 0, 0);
+        rectfill(swap_screen, 0, 0, SCREEN_W, SCREEN_H, makecol(0, 0, 0));
         solid_mode();
         blit_to_screen(swap_screen);
         port_wait_tick();
     }
     destroy_bitmap(bmp);
-    rectfill(screen,0,0,SCREEN_W,SCREEN_H,makecol(0,0,0));
+    rectfill(screen, 0, 0, SCREEN_W, SCREEN_H, makecol(0, 0, 0));
 }
 
-/* Partial recovery of main.c:3359, 0x4076c0..0x407a07.  This result panel
+/* This result panel
  * presents the score, floor, and best-combo categories and their markers. */
-void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified,
-                  int *qValues, int showQ)
+void draw_results(BITMAP *bmp, BITMAP *logo, int y, int *qualified, int *qValues, int showQ)
 {
-    int categories[5] = { 0, 2, 1 };
+    int categories[5] = {0, 2, 1};
     int numCats = 3;
     int padding = 30;
     int dist;
     int pos = 0;
     int i;
 
-    draw_sprite(bmp,logo,320-logo->w/2,y);
-    for (i=0; i<numCats; i++) {
-        textprintf_ex(bmp,data[52].dat,200,y+logo->h+3+pos,-1,-1,"%s:",
-                      category_names[categories[i]]);
-        textprintf_right_ex(bmp,data[52].dat,440,y+logo->h+3+pos,-1,-1,"%d",
+    draw_sprite(bmp, logo, 320 - logo->w / 2, y);
+    for (i = 0; i < numCats; i++) {
+        textprintf_ex(bmp, data[52].dat, 200, y + logo->h + 3 + pos, -1, -1,
+                      "%s:", category_names[categories[i]]);
+        textprintf_right_ex(bmp, data[52].dat, 440, y + logo->h + 3 + pos, -1, -1, "%d",
                             qValues[categories[i]]);
         if (showQ) {
-            if (new_personal_best[categories[i]]>0 &&
-                stricmp(profile->handle,"guest")) {
-                draw_sprite(bmp,data[69].dat,476,y+logo->h+13+pos);
+            if (new_personal_best[categories[i]] > 0 && stricmp(profile->handle, "guest")) {
+                draw_sprite(bmp, data[69].dat, 476, y + logo->h + 13 + pos);
                 dist = 18;
-            }
-            else
+            } else
                 dist = -4;
-            if (qualified[categories[i]]>0) {
-                draw_sprite(bmp,data[68].dat,480+dist,y+logo->h+13+pos);
-                textprintf_ex(bmp,data[53].dat,480+dist+7,y+logo->h+18+pos,
-                              makecol(0,0,0),-1,"%d",qualified[categories[i]]);
+            if (qualified[categories[i]] > 0) {
+                draw_sprite(bmp, data[68].dat, 480 + dist, y + logo->h + 13 + pos);
+                textprintf_ex(bmp, data[53].dat, 480 + dist + 7, y + logo->h + 18 + pos, makecol(0, 0, 0), -1,
+                              "%d", qualified[categories[i]]);
             }
         }
         pos += padding;
@@ -4035,1625 +2543,1446 @@ static void port_best_replay_name(char *dst, const char *handle, const char *fmt
     vsnprintf(tail, sizeof(tail), fmt, ap);
     va_end(ap);
     keep = 31 - (int)strlen(tail);
-    if (keep < 0) keep = 0;
+    if (keep < 0)
+        keep = 0;
     snprintf(dst, 32, "%.*s%s", keep, handle, tail);
 }
 
 int play(void)
 {
-int playing;
-int old_map_pos;
-int level;
-int diff;
-int i;
-int quit; quit = 0;
-int scroll_acc;
-int scroll; scroll = -1;
-int max_scroll;
-int speeds[9] = { 1500, 3000, 4500, 6000, 7500, 9000, 10500, 1800000, 9000000 };
-int next_speed; next_speed = 0;
-int next_aight; next_aight = 50;
-int allow_smpl; allow_smpl = 1;
-int game_over; game_over = 0;
-int falling; falling = 0;
-int shake; shake = 0;
-int flash;
-int step_count; step_count = 0;
-int next_floor; next_floor = -1;
-int play_again;
-int tot_scroll;
-int lastX; int lastY; int midX; int midY;
-int numComboJumps; numComboJumps = 0;
-int totComboFloors; totComboFloors = 0;
-int startTime;
-int endTime; endTime = 0;
-int lastJumpLength; lastJumpLength = 0;
-
-int oldUnlockedFloors;
-int current_rank_id;
-
-Tcontrol rec_ctrl; rec_ctrl = ctrl;
-
-if (!itrcheck) {
-oldUnlockedFloors = profile->best_floor / 100;
-current_rank_id = get_rank_id(profile); } else { current_rank_id = 0; oldUnlockedFloors = 0;
-}
-
-
-
-
-int time_cheat_count; time_cheat_count = 0;
-
-clock_t clockTimeStart; clock_t clockTimeEnd;
-double clockElapsed;
-double totClockTimes;
-
-
-int qpc_start; int qpc_end;
-
-double qpc_elapsed;
-double totQPCTimes;
-
-int timeTimeStart; int timeTimeEnd;
-int timeElapsed;
-double totTimeTimes;
-
-int musicCounter; musicCounter = 0;
-int lastMusicPos; lastMusicPos = 0;
-float accMusics; accMusics = 0.0f;
-int totMusics; totMusics = 0;
-
-
-
-
-if (recording) if (recording) {
-demo->tc_posts = 0;
-for (i = 0; i < 100; i++) {
-demo->tc_c_data[i] = 0.0f;
-demo->tc_q_data[i] = 0.0f;
-demo->tc_t_data[i] = 0.0f;
-demo->tc_s_data[i] = 0.0f;
-demo->tc_f_data[i] = 0.0f;
-}
-}
-
-
-log2file(" setting up play data");
-fall_count = 0;
-clock_angle = 0;
-map.offset = 0;
-
-fast_forward = 0;
-fast_fast_forward = 0;
-
-update_frame();
-if (!itrcheck) {
-port_snapshot_pre(); draw_frame(swap_screen); port_snapshot_post();
-
-fadeIn(swap_screen, 16);
-play_sound(custom.yo, 0, 0);
-startGameMusic();
-}
-
-if (!itrcheck)
-if (bg_beat) {
-checkMusicVoiceID = play_sample(bg_beat, 0, 128, 1000, 1);
-}
-
-
-
-
-cycle_count = 0;
-
-log2file(" play started");
-startTime = time(NULL);
-
-
-
-
-qpc_start = port_qpc_low();
-
-
-
-int qpc_freq;
-
-
-
-
-clockTimeStart = clock();
-
-timeTimeStart = time(NULL);
-
-
-port_sim_trace_begin();
-playing = TRUE;
-while (playing) {
-
-if (closeButtonClicked) return 0; {
-
-
-
-cycle_count = 0;
-
-logic_count++;
-step_count++;
-fall_count++;
-time_cheat_count++;
-musicCounter++;
-
-
-if (!itrcheck) {
-if (lastFocus != hasFocus) {
-if (hasFocus) {
-if (bg_beat) {
-checkMusicVoiceID = play_sample(bg_beat, 0, 128, 1000, 1);
-}
-
-
-
-
-startGameMusic(); totMusics = 0; accMusics = 0.0f; musicCounter = 0;
-} else {
-
-if (checkMusicVoiceID >= 0) {
-voice_stop(checkMusicVoiceID);
-}
-checkMusicVoiceID = -1;
-
-stopGameMusic();
-}
-lastFocus = hasFocus;
-}
-}
-
-
-if (!itrcheck) { if (checkMusicVoiceID >= 0) {
-int vgp; vgp = voice_get_position(checkMusicVoiceID);
-if (vgp < lastMusicPos) { musicCounter = 0;
-}
-
-
-float a = vgp / 44000.0;
-float b;
-
-if (a > 0.01) {
-b = musicCounter / 50.0; accMusics += b / a;
-totMusics++; } lastMusicPos = vgp;
-}
-}
-
-
-
-
-
-
-
-if (recording && map.offset > 100 && !ply[player_id]->dead) {
-
-if (time_cheat_count == 1000) {
-
-
-
-double clockSpeed; double qpcSpeed; double timeSpeed;
-
-
-clockTimeEnd = clock();
-clockElapsed = clockTimeEnd - clockTimeStart; clockSpeed = (50.0 * clockElapsed) / 1000.0;
-if (clockSpeed > 0.0) { totClockTimes = (1000.0 * clockSpeed) / clockSpeed / 20.0; } else { totClockTimes = -0.05;
-}
-
-
-
-qpc_freq = port_qpf_low();
-qpc_end = port_qpc_low();
-
-
-qpc_elapsed = qpc_end - qpc_start; qpcSpeed = (50.0 * qpc_elapsed / qpc_freq) / 20.0; totQPCTimes = qpcSpeed;
-
-
-
-
-
-
-
-timeTimeEnd = time(NULL);
-
-
-
-
-
-
-
-
-
-timeElapsed = timeTimeEnd - timeTimeStart;
-timeSpeed = (50.0 * timeElapsed) / 20.0;
-totTimeTimes = timeSpeed;
-demo->tc_c_data[demo->tc_posts] = 0.0 + totClockTimes;
-demo->tc_q_data[demo->tc_posts] = 0.0 + totQPCTimes;
-demo->tc_t_data[demo->tc_posts] = 0.0 + totTimeTimes;
-demo->tc_f_data[demo->tc_posts] = ply[player_id]->level;
-if (totMusics != 0) {
-demo->tc_s_data[demo->tc_posts] = 50.0 * accMusics / totMusics;
-}
-demo->tc_posts = demo->tc_posts < 98 ? demo->tc_posts + 1 : 99;
-
-
-
-
-
-
-
-
-
-
-clockTimeStart = clock();
-
-
-qpc_start = port_qpc_low();
-
-
-
-timeTimeStart = time(NULL); totMusics = 0; accMusics = 0.0f; time_cheat_count = 0;
-}
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-if (debug) {
-if (key[KEY_1]) { if (allow_smpl) start_reward(5); }
-if (key[KEY_2]) { if (allow_smpl) start_reward(7); }
-if (key[KEY_3]) { if (allow_smpl) start_reward(15); }
-if (key[KEY_4]) { if (allow_smpl) start_reward(25); }
-if (key[KEY_5]) { if (allow_smpl) start_reward(35); }
-if (key[KEY_6]) { if (allow_smpl) start_reward(50); }
-if (key[KEY_7]) { if (allow_smpl) start_reward(70); }
-if (key[KEY_8]) { if (allow_smpl) start_reward(100); }
-if (key[KEY_9]) { if (allow_smpl) start_reward(140); }
-if (key[KEY_0]) { if (allow_smpl) start_reward(200); }
-allow_smpl = !(key[KEY_1] || key[KEY_2] || key[KEY_3] || key[KEY_4] || key[KEY_5] || key[KEY_6] || key[KEY_7] || key[KEY_8] || key[KEY_9] || key[KEY_0]);
-}
-
-
-
-
-midX = (int)ply[player_id]->x;
-midY = (int)ply[player_id]->y;
-
-
-handle_player_input(&ctrl);
-update_player(ply[player_id]);
-
-
-if (!itrcheck) {
-if (ply[player_id]->rotate && ply[player_id]->in_combo && !options.flash)
-create_particle(stars, (int)ply[player_id]->x, (int)ply[player_id]->y - 16);
-
-
-for (i = 0; i < 512; i++) if (stars[i].intensity) update_particle(&stars[i]); } lastY = midY;
-
-
-
-
-
-old_map_pos = map.offset; scroll_acc = 0;
-
-if (ply[player_id]->y < 160.0) { scroll_acc = 1;
-
-if (ply[player_id]->y < 140.0) if (ply[player_id]->y < 140.0) scroll_acc++;
-if (ply[player_id]->y < 120.0) if (ply[player_id]->y < 120.0) scroll_acc++;
-if (ply[player_id]->y < 100.0) if (ply[player_id]->y < 100.0) scroll_acc++;
-if (ply[player_id]->y < 80.0) if (ply[player_id]->y < 80.0) scroll_acc++;
-if (ply[player_id]->y < 60.0) if (ply[player_id]->y < 60.0) scroll_acc++;
-if (ply[player_id]->y < 40.0) if (ply[player_id]->y < 40.0) scroll_acc += 2;
-if (ply[player_id]->y < 20.0) if (ply[player_id]->y < 20.0) scroll_acc += 2;
-if (ply[player_id]->y < 0.0) if (ply[player_id]->y < 0.0) scroll_acc += 3;
-map.offset = old_map_pos + scroll_acc;
-
-ply[player_id]->y = x87_to_f64(x87_add(x87_from_f64(ply[player_id]->y), x87_from_i32(scroll_acc)));
-lastY = midY + scroll_acc; } tot_scroll = scroll_acc;
-
-
-
-if (!ply[player_id]->dead) clock_angle++;
-
-if (map.offset > 100 && !ply[player_id]->dead) {
-if (scroll == -1)
-scroll = start_speeds[demo->start_speed];
-
-if (!scroll) {
-if (step_count & 1) {
-map.offset++;
-tot_scroll++;
-ply[player_id]->y = x87_to_f64(x87_add(x87_from_f64(ply[player_id]->y), x87_from_f64(1.0)));
-lastY++;
-}
-}
-else {
-map.offset += scroll;
-tot_scroll += scroll;
-ply[player_id]->y = x87_to_f64(x87_add(x87_from_f64(ply[player_id]->y), x87_from_i32(scroll)));
-lastY += scroll;
-}
-}
-else if (!ply[player_id]->dead) {
-clock_angle = 0; fall_count = 0;
-}
-
-
-
-any13 = tot_scroll;
-
-if (hurry_y > -100 && hurry_y < 480) hurry_y -= 2;
-if (demo->speed_increase)
-if (!ply[player_id]->dead && speeds[next_speed] < fall_count && scroll < 5) {
-ply[player_id]->ccc[next_speed] = ply[player_id]->level;
-
-next_speed++;
-scroll++;
-hurry_y = 479;
-play_sound(speaker[0], 0, 0);
-play_sound(sounds[4], 0, 0);
-}
-
-
-if (scroll == 5) {
-fall_count -= 45;
-if (!ply[player_id]->dead) clock_angle -= 45;
-}
-
-if (old_map_pos % 16 > map.offset % 16) {
-add_floor(&map);
-
-} else
-if (tot_scroll > 15) {
-
-add_floor(&map);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-switch (collision_type) { case 0:
-handle_player_collision_original(midX, lastY);
-break; case 1:
-handle_player_collision_old(midX, lastY);
-break; case 2:
-handle_player_collision_vector(midX, lastY);
-break; case 3:
-handle_player_collision_vector_2(midX, lastY);
-break; case 4:
-handle_player_collision_combo(midX, lastY);
-break; default:
-
-allegro_message("unknown collision type"); break;
-}
-
-
-
-
-
-if (ply[player_id]->rotate) ply[player_id]->angle += itofix(8);
-
-
-
-if (ply[player_id]->in_combo) {
-ply[player_id]->in_combo--;
-if (!ply[player_id]->in_combo)
-if (ply[player_id]->acc_jumps > 1) {
-ply[player_id]->score += ply[player_id]->acc_level * ply[player_id]->acc_level;
-int rewResult; rewResult = start_reward(ply[player_id]->acc_level);
-if (recording && !is_playing_custom_game) profile->rewards[rewResult]++;
-totComboFloors += ply[player_id]->acc_level;
-numComboJumps++;
-
-Tgd_combo c;
-c.length = ply[player_id]->acc_level;
-c.start = gdComboStart;
-c.end = c.start + c.length;
-add_combo(gameData, &c);
-
-ply[player_id]->latest_combo = ply[player_id]->acc_level;
-if (ply[player_id]->acc_level > ply[player_id]->best_combo)
-ply[player_id]->best_combo = ply[player_id]->acc_level;
-}
-}
-
-
-
-
-if (!ply[player_id]->status) {
-
-level = (get_level(&map, (int)ply[player_id]->y) - 1) / 5;
-
-
-
-
-diff = level - ply[player_id]->level;
-if (diff != 0) {
-if (diff != gdLastJumpDiff) {
-
-
-jumpSequence.dist = gdLastJumpDiff;
-add_jump_sequence(gameData, &jumpSequence);
-
-
-jumpSequence.num = 1;
-jumpSequence.start = level - diff;
-
-
-} else jumpSequence.num++;
-
-
-gdLastJumpDiff = diff;
-}
-
-
-
-
-if (level >= ply[player_id]->level) {
-
-diff = level - ply[player_id]->level;
-
-
-if (diff != lastJumpLength && diff != 0) {
-for (i = 0; i < 5; i++) {
-
-
-if (ply[player_id]->jc[i] > ply[player_id]->jcTop[i])
-ply[player_id]->jcTop[i] = ply[player_id]->jc[i];
-
-
-ply[player_id]->jc[i] = 0; } lastJumpLength = 0;
-}
-
-
-
-
-
-if (diff > 0) {
-if (diff <= 5)
-ply[player_id]->jc[diff - 1]++; lastJumpLength = diff;
-}
-
-
-
-
-if (diff > 0 && diff != 1) {
-if (ply[player_id]->in_combo) {
-ply[player_id]->acc_level += diff;
-ply[player_id]->acc_jumps++;
-ply[player_id]->in_combo = 100;
-}
-else {
-ply[player_id]->acc_level = diff;
-ply[player_id]->acc_jumps = 1;
-ply[player_id]->in_combo = 100;
-}
-}
-
-if (diff == 1 && ply[player_id]->in_combo)
-ply[player_id]->in_combo = 1;
-
-
-if (!ply[player_id]->in_combo)
-gdComboStart = level;
-}
-else {
-
-
-
-if (ply[player_id]->in_combo) ply[player_id]->in_combo = 1;
-
-for (i = 0; i < 5; i++) {
-
-
-if (ply[player_id]->jc[i] > ply[player_id]->jcTop[i])
-ply[player_id]->jcTop[i] = ply[player_id]->jc[i];
-
-
-ply[player_id]->jc[i] = 0; } lastJumpLength = 0;
-}
-
-
-
-
-
-
-
-
-ply[player_id]->level = level;
-
-
-
-
-if (!numComboJumps && ply[player_id]->no_combo_top_floor < ply[player_id]->level)
-
-ply[player_id]->no_combo_top_floor = gdComboStart;
-}
-
-
-
-
-
-if (ply[player_id]->y > 540.0 && !ply[player_id]->dead) {
-if (itrcheck) playing = FALSE;
-if (ply[player_id]->in_combo && ply[player_id]->acc_jumps > 1)
-ply[player_id]->biggest_lost_combo = ply[player_id]->acc_level;
-
-ply[player_id]->in_combo = 0;
-ply[player_id]->dead = 1;
-play_sound(custom.falling, 0, 1);
-
-endTime = time(0);
-
-
-for (i = 0; i < 5; i++) {
-
-
-if (ply[player_id]->jc[i] > ply[player_id]->jcTop[i])
-ply[player_id]->jcTop[i] = ply[player_id]->jc[i];
-
-
-ply[player_id]->jc[i] = 0;
-}
-
-
-jumpSequence.dist = gdLastJumpDiff;
-add_jump_sequence(gameData, &jumpSequence);
-
-
-if (!numComboJumps && ply[player_id]->no_combo_top_floor < ply[player_id]->level) if (!numComboJumps && ply[player_id]->no_combo_top_floor < ply[player_id]->level)
-ply[player_id]->no_combo_top_floor = ply[player_id]->level; lastJumpLength = 0; falling = 1;
-}
-
-
-
-
-if (ply[player_id]->y > 900.0 && !game_over) {
-
-play_sound(speaker[1], 0, 0); game_over = 2;
-}
-
-if (falling) falling++;
-if (falling > ply[player_id]->level * 5 || falling > 250) {
-play_sound(sounds[6], 0, 1);
-if (custom.falling)
-stop_sample(custom.falling);
-
-
-ply[player_id]->shake = 24; falling = 0;
-}
-
-
-
-if (ply[player_id]->level >= next_aight) {
-play_sound(sounds[2], 0, 0);
-if (!options.flash) for (i = 0; i < next_aight / 2; i++) {
-int p; p = create_particle(stars, (new_rand() % 600) + 20, 480);
-stars[p].sy = -(((new_rand() % 200) << 16) / 10);
-}
-if (next_aight > 999)
-next_aight += 500;
-else
-
-next_aight += 50;
-}
-
-
-
-if (!ply[player_id]->edge) ply[player_id]->edge_drawn = 0;
-if (ply[player_id]->edge_drawn) {
-if (ply[player_id]->edge_drawn == 11 && !ply[player_id]->status) play_sound(custom.edge, 1, 1);
-if (ply[player_id]->edge_drawn == 50)
-ply[player_id]->edge_drawn = 0;
-}
-
-if (debug) {
-if (ply[player_id]->dead <= 99) playing = FALSE;
-}
-
-
-
-
-else if (recording && ply[player_id]->dead > 100) playing = FALSE;
-
-
-
-
-
-if (!itrcheck && key[KEY_F1]) {
-int pauseTime = time(NULL);
-take_screenshot(swap_screen);
-while (key[KEY_F1]) ;
-int addTime = time(NULL) - pauseTime;
-if (addTime > 0)
-startTime += addTime;
-
-
-
-
-
-
-if (checkMusicVoiceID >= 0) {
-
-musicCounter = voice_get_position(checkMusicVoiceID) * 50.0f / 44000.0f; totMusics = 0; accMusics = 0.0f;
-}
-
-
-
-
-clockTimeStart = clock();
-
-
-qpc_start = port_qpc_low();
-
-
-
-timeTimeStart = time(NULL); time_cheat_count = 0;
-}
-
-
-if (ply[player_id]->shake || ((unsigned char)ply[player_id]->shake && (unsigned short)ply[player_id]->shake && ply[player_id]->shake)) {
-ply[player_id]->shake--;
-
-shake = new_rand() % 8;
-}
-
-update_frame();
-port_sim_trace_tick();
-
-
-if (!quit && closeButtonClicked) { quit = 1; playing = FALSE;
-}
-
-
-
-if (recording) {
-if (key[KEY_ESC]) {
-if (ply[player_id]->dead) {
-log2file("  player quit after dying"); playing = 0;
-} else {
-
-
-
-int pauseTime = time(NULL);
-int fc = fall_count;
-int ca = clock_angle;
-log2file("  game paused with esc");
-
-for (i = 0; i < 640; i += 2) {
-vline(swap_screen, i, 0, 480, 0);
-hline(swap_screen, 0, i, 640, 0);
-}
-textout_centre_ex(swap_screen, data[50].dat, "DO YOU REALLY WANT TO EXIT?", 320, 160, -1, -1);
-textout_centre_ex(swap_screen, data[52].dat, "Press any key to resume", 320, 210, -1, -1);
-textout_centre_ex(swap_screen, data[52].dat, "Press ESC to exit", 320, 240, -1, -1);
-blit_to_screen(swap_screen);
-play_sound(custom.wazup, 0, 1);
-
-poll_control(&ctrl, 0);
-while (is_any(&ctrl) || is_pause(&ctrl) || (!closeButtonClicked && key[KEY_ESC])) {
-poll_control(&ctrl, 0);
-rest(2);
-}
-clear_keybuf();
-while (!keypressed() && !is_any(&ctrl) && !is_pause(&ctrl) && !closeButtonClicked && !key[KEY_ESC]) {
-poll_control(&ctrl, 0);
-rest(2);
-}
-while (!closeButtonClicked && is_pause(&ctrl)) {
-poll_control(&ctrl, 0);
-rest(2);
-}
-if (key[KEY_ESC]) {
-
-
-
-log2file("  game quit from esc pause");
-profile->games_quit++;
-endTime = time(NULL); quit = 1; playing = 0;
-}
-clear_keybuf();
-
-fall_count = fc;
-clock_angle = ca;
-log2file("  game unpaused");
-int addTime = time(NULL) - pauseTime;
-if (addTime > 0)
-startTime += addTime;
-
-
-
-
-
-
-if (checkMusicVoiceID >= 0) {
-
-musicCounter = (int)(voice_get_position(checkMusicVoiceID) * 50.0 / 44000.0); totMusics = 0; accMusics = 0.0f;
-}
-
-
-
-clockTimeStart = clock();
-
-
-qpc_start = port_qpc_low();
-
-
-
-timeTimeStart = time(NULL); time_cheat_count = 0;
-}
-}
-
-if (is_pause(&ctrl) && ply[player_id]->dead == 0) {
-int pauseTime = time(NULL);
-int fc = fall_count;
-int ca = clock_angle;
-log2file("  game paused with pause key");
-
-for (i = 0; i < 640; i += 2) {
-vline(swap_screen, i, 0, 480, 0);
-hline(swap_screen, 0, i, 640, 0);
-}
-textout_centre_ex(swap_screen, data[50].dat, "Game Paused", 320, 160, -1, -1);
-textout_centre_ex(swap_screen, data[52].dat, "Press any key to resume", 320, 210, -1, -1);
-blit_to_screen(swap_screen);
-play_sound(custom.wazup, 0, 1);
-poll_control(&ctrl, 0);
-while (!closeButtonClicked && (is_any(&ctrl) || is_pause(&ctrl))) {
-poll_control(&ctrl, 0);
-rest(2);
-}
-
-clear_keybuf();
-while (!keypressed() && !closeButtonClicked) { if (is_any(&ctrl) || is_pause(&ctrl) || key[KEY_ESC]) break;
-poll_control(&ctrl, 0);
-rest(2);
-}
-
-poll_control(&ctrl, 0);
-while (!closeButtonClicked && (is_pause(&ctrl) || key[KEY_ESC])) {
-poll_control(&ctrl, 0);
-rest(2);
-}
-
-
-fall_count = fc;
-clock_angle = ca;
-log2file("  game unpaused");
-int addTime = time(NULL) - pauseTime;
-if (addTime > 0)
-startTime += addTime;
-
-
-
-
-
-
-if (checkMusicVoiceID >= 0) {
-
-musicCounter = (int)(voice_get_position(checkMusicVoiceID) * 50.0 / 44000.0); totMusics = 0; accMusics = 0.0f;
-}
-
-
-
-clockTimeStart = clock();
-
-
-qpc_start = port_qpc_low();
-
-
-
-timeTimeStart = time(NULL); time_cheat_count = 0;
-}
-}
-else {
-if (!itrcheck) {
-
-poll_control(&rec_ctrl, 0);
-
-if (ply[player_id]->dead) {
-
-log2file("  replay ended after death"); playing = 0;
-}
-
-
-
-
-
-
-
-if (key[KEY_ESC]) {
-log2file("  quit from replay"); quit = 1; playing = 0;
-}
-
-
-
-
-if (key[KEY_SPACE]) { if (ply[player_id]->dead == 0) {
-log2file("  replay paused");
-while (key[KEY_SPACE]) poll_control(&rec_ctrl, 1);
-while (!key[KEY_SPACE] && !key[KEY_RIGHT] && !key[KEY_ESC] && !key[KEY_UP]) {
-poll_control(&rec_ctrl, 1);
-if (key[KEY_F1]) {
-take_screenshot(swap_screen);
-while (key[KEY_F1]) ;
-}
-}
-while (key[KEY_SPACE]) poll_control(&rec_ctrl, 1);
-fast_forward = 0;
-fast_fast_forward = 0;
-log2file("  replay unpaused");
-}
-}
-if (key[KEY_RIGHT]) {
-fast_forward++;
-fast_fast_forward = 0;
-}
-else
-fast_forward = 0;
-
-
-if (key[KEY_UP]) {
-if (!ply[player_id]->dead && ply[player_id]->level < demo->floor - 10) {
-fast_fast_forward++;
-fast_forward = 0;
-next_floor = ((ply[player_id]->level + 100) / 100) * 100;
-
-next_floor = MIN(next_floor, demo->floor - 10); } else { fast_fast_forward = 0; next_floor = -1;
-}
-}
-
-
-
-
-
-else if (ply[player_id]->level >= next_floor || ply[player_id]->dead) {
-fast_fast_forward = 0; next_floor = -1;
-}
-}
-}
-
-
-
-
-
-if (!itrcheck) {
-static int someCounter;
-int ffstep;
-int drew;
-
-someCounter++;
-
-
-ffstep = fast_forward ? 4 : 1;
-
-
-if (fast_fast_forward) ffstep = 32;
-
-
-
-int skipDrawing;
-
-
-if (!quit && someCounter % ffstep == 0) {
-port_snapshot_pre(); draw_frame(swap_screen); port_snapshot_post();
-
-
-
-
-
-
-
-if (ply[player_id]->shake) { acquire_screen();
-
-blit(swap_screen, swap_screen, 0, shake, 0, 0, swap_screen->w, swap_screen->h);
-blit_to_screen(swap_screen); release_screen();
-} else {
-
-
-blit_to_screen(swap_screen);
-}
-
-if (!debug) {
-port_wait_tick();
-
-
-} else if (key[KEY_TAB] && key[KEY_LSHIFT]) {
-{ int k_; for (k_ = 0; k_ < 8; k_++) port_wait_tick(); }
-} else {
-port_wait_tick();
-}
-}
-}
-
-
-}
-}
-
-
-port_sim_trace_end();
-if (recording) {
-int addTime = endTime - startTime;
-if (addTime > 0)
-profile->seconds_spent_playing += addTime;
-} else {
-
-
-
-
-
-
-
-
-
-
-gameData->score = ply[player_id]->level * 10 + ply[player_id]->score;
-gameData->floor = ply[player_id]->level;
-gameData->combo = ply[player_id]->best_combo;
-gameData->no_combo_top_floor = ply[player_id]->no_combo_top_floor;
-gameData->biggest_lost_combo = ply[player_id]->biggest_lost_combo;
-
-for (i = 0; i < 5; i++) gameData->ccc[i] = ply[player_id]->ccc[i];
-
-
-for (i = 0; i < 5; i++) gameData->jc[i] = ply[player_id]->jcTop[i];
-{
-
-
-int keys_pressed[7] = {0};
-int key_flag[7] = { 16, 1, 2, 4, 8, 32, 128 };
-int last_keys[7] = {0};
-
-if (demo->size > 0) { for (i = 0; i < demo->size; i++) {
-int k;
-for (k = 0; k < 7; k++) {
-if (!last_keys[k] && (key_flag[k] & demo->data[i].key_flags))
-keys_pressed[k]++;
-
-last_keys[k] = key_flag[k] & demo->data[i].key_flags;
-}
-}
-}
-gameData->jump = keys_pressed[0];
-gameData->left = keys_pressed[1];
-gameData->right = keys_pressed[2];
-
-
-if (itrcheck) {
-char *xmlStr = getGameDataXML(gameData);
-printf("%s", xmlStr);
-free(xmlStr);
-}
-} if (itrcheck) if (itrcheck) return 0;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-log2file(" play ended");
-fast_forward = 0;
-fast_fast_forward = 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-if (recording) { if (!quit) {
-
-
-demo->score = ply[player_id]->level * 10 + ply[player_id]->score;
-demo->floor = ply[player_id]->level;
-demo->combo = ply[player_id]->best_combo;
-demo->rejump = options.jump_hold;
-demo->no_combo_top_floor = ply[player_id]->no_combo_top_floor;
-demo->biggest_lost_combo = ply[player_id]->biggest_lost_combo;
-
-for (i = 0; i < 5; i++) demo->ccc[i] = ply[player_id]->ccc[i];
-
-
-for (i = 0; i < 5; i++) demo->jc[i] = ply[player_id]->jcTop[i];
-
-
-
-
-
-if (!is_playing_custom_game) {
-profile->games_played++;
-
-profile->total_floors += demo->floor;
-profile->total_score += demo->score;
-profile->total_combos += numComboJumps;
-profile->total_combo_floors += totComboFloors;
-for (i = 0; i < 5; i++) {
-if (demo->ccc[i] > 0) {
-profile->cccNum[i]++;
-profile->cccTotal[i] += demo->ccc[i];
-}
-}
-} else {
-
-profile->custom_games_played++;
-}
-
-
-
-
-
-if (!file_exists(replay_directory, -1, NULL))
-
-port_mkdir(replay_directory);
-
-
-
-
-
-
-if (!is_playing_custom_game) {
-if (profile->best_floor < demo->floor) {
-profile->best_floor = demo->floor;
-myDeleteFile(replay_directory, profile->best_replay_names[2]);
-port_best_replay_name(profile->best_replay_names[2], profile->handle, "_best_floor_%d.itr", demo->floor);
-save_replay(replay_directory, profile->best_replay_names[2], demo, rec_pos + 2, 1);
-new_personal_best[2] = 1;
-}
-
-if (profile->best_combo < demo->combo) {
-profile->best_combo = demo->combo;
-myDeleteFile(replay_directory, profile->best_replay_names[1]);
-port_best_replay_name(profile->best_replay_names[1], profile->handle, "_best_combo_%d.itr", demo->combo);
-save_replay(replay_directory, profile->best_replay_names[1], demo, rec_pos + 2, 1);
-new_personal_best[1] = 1;
-}
-
-if (profile->best_score < demo->score) {
-profile->best_score = demo->score;
-myDeleteFile(replay_directory, profile->best_replay_names[0]);
-port_best_replay_name(profile->best_replay_names[0], profile->handle, "_best_score_%d.itr", demo->score);
-save_replay(replay_directory, profile->best_replay_names[0], demo, rec_pos + 2, 1);
-new_personal_best[0] = 1;
-}
-
-if (profile->no_combo_top_floor < ply[player_id]->no_combo_top_floor) {
-profile->no_combo_top_floor = ply[player_id]->no_combo_top_floor;
-myDeleteFile(replay_directory, profile->best_replay_names[4]);
-port_best_replay_name(profile->best_replay_names[4], profile->handle, "_best_no_combo_%d.itr", demo->no_combo_top_floor);
-save_replay(replay_directory, profile->best_replay_names[4], demo, rec_pos + 2, 1);
-new_personal_best[4] = 1;
-}
-
-if (profile->biggest_lost_combo < ply[player_id]->biggest_lost_combo) {
-profile->biggest_lost_combo = ply[player_id]->biggest_lost_combo;
-myDeleteFile(replay_directory, profile->best_replay_names[3]);
-port_best_replay_name(profile->best_replay_names[3], profile->handle, "_best_lost_combo_%d.itr", demo->biggest_lost_combo);
-save_replay(replay_directory, profile->best_replay_names[3], demo, rec_pos + 2, 1);
-new_personal_best[3] = 1;
-}
-
-for (i = 1; i < 6; i++) {
-if (profile->ccc[i - 1] < ply[player_id]->ccc[i - 1]) {
-profile->ccc[i - 1] = ply[player_id]->ccc[i - 1];
-myDeleteFile(replay_directory, profile->best_replay_names[4 + i]);
-port_best_replay_name(profile->best_replay_names[4 + i], profile->handle, "_best_cc%d_%d.itr", i, ply[player_id]->ccc[i - 1]);
-save_replay(replay_directory, profile->best_replay_names[4 + i], demo, rec_pos + 2, 1);
-new_personal_best[4 + i] = 1;
-}
-}
-
-for (i = 1; i < 6; i++) {
-if (profile->jc[i - 1] < ply[player_id]->jcTop[i - 1]) {
-profile->jc[i - 1] = ply[player_id]->jcTop[i - 1];
-myDeleteFile(replay_directory, profile->best_replay_names[9 + i]);
-port_best_replay_name(profile->best_replay_names[9 + i], profile->handle, "_best_jj%d_%d.itr", i, ply[player_id]->jcTop[i - 1]);
-save_replay(replay_directory, profile->best_replay_names[9 + i], demo, rec_pos + 2, 1);
-new_personal_best[9 + i] = 1;
-}
-}
-}
-
-
-if (save_replay(replay_directory, "last_game.itr", demo, rec_pos + 2, 1) < 0) {
-my_alert("Failed to save replay.", "(last_game.itr)", 0, 1);
-uberChecksum = 0;
-} else {
-
-
-char fbuf[2048];
-sprintf(fbuf, "%slast_game.itr", replay_directory);
-Treplay *rr; rr = load_replay(fbuf);
-if (rr) {
-uberChecksum = calc_replay_checksum(demo);
-destroy_replay(rr);
-}
-}
-}
-}
-
-
-
-
-
-
-
-
-
-
-
-syncProfileFromOptions();
-save_profile(profile);
-play_again = 0;
-if (!quit && !closeButtonClicked) {
-float hy;
-int gotHigh; gotHigh = 0;
-
-
-int qualify[15];
-int qualifyValue[15];
-for (i = 0; i < 15; i++) qualify[i] = 0;
-
-qualifyValue[0] = ply[player_id]->level * 10 + ply[player_id]->score;
-qualifyValue[2] = ply[player_id]->level;
-qualifyValue[1] = ply[player_id]->best_combo;
-qualifyValue[3] = ply[player_id]->biggest_lost_combo;
-qualifyValue[4] = ply[player_id]->no_combo_top_floor;
-for (i = 0; i < 5; i++) {
-qualifyValue[5 + i] = ply[player_id]->ccc[i];
-qualifyValue[10 + i] = ply[player_id]->jcTop[i];
-}
-
-for (i = 0; i < 15; i++) {
-qualify[i] = qualify_hisc_table(hisc_tables[i], qualifyValue[i]);
-gotHigh += qualify[i];
-}
-
-
-if (!recording) gotHigh = 0;
-
-int gameover_bmp_id; gameover_bmp_id = gotHigh > 0 ? 62 : 55;
-if (is_playing_custom_game) gameover_bmp_id = 0x37;
-
-if (gotHigh && !is_playing_custom_game) {
-log2file(" player qualified for highscore");
-play_sound(sounds[7], 0, 0);
-} else {
-
-log2file(" player did not qualify for highscore");
-play_sound(speaker[1], 0, 0);
-}
-
-
-if (!debug) {
-int done = 20;
-int alpha_pos = 0;
-int pos = 0;
-char letters[31] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ .\244\0";
-int len = strlen(letters) - 1;
-char buf[8] = { '.', 0, '.', 0, '.', 0, 0, 0 };
-int skip_keys = 0;
-
-int isGuest = !stricmp(profile->handle, "guest");
-hy = 480.0f;
-float hyTarget = 140.0f;
-while (hy > hyTarget) {
-cycle_count = 0;
-ply[player_id]->dead -= 16;
-
-hy = hy + (130.0f - hy) * 0.1;
-update_frame();
-for (i = 0; i < 512; i++) if (stars[i].intensity) update_particle(&stars[i]);
-if (hurry_y > -100 && hurry_y < 480) hurry_y -= 2;
-port_snapshot_pre(); draw_frame(swap_screen); port_snapshot_post();
-draw_results(swap_screen, data[gameover_bmp_id].dat, (int)hy, qualify, qualifyValue, is_playing_custom_game ? 0 : (recording != 0));
-if (isGuest && gotHigh && !is_playing_custom_game && recording) {
-textout_centre_ex(swap_screen, data[52].dat, "Enter your initials", 320, (int)(hy * 2 + 80), -1, -1);
-}
-
-if (falling) falling++;
-if (falling > ply[player_id]->level * 5 || falling > 250) {
-play_sound(sounds[6], 0, 1);
-if (custom.falling) stop_sample(custom.falling);
-
-ply[player_id]->shake = 24; falling = 0;
-}
-if (ply[player_id]->shake) { acquire_screen();
-
-blit(swap_screen, screen, 0, new_rand() % 8, 0, 0, swap_screen->w, swap_screen->h); release_screen();
-
-ply[player_id]->shake--; } else
-
-blit_to_screen(swap_screen);
-
-
-if (key[KEY_F1]) {
-take_screenshot(swap_screen);
-while (key[KEY_F1]) { }
-}
-
-
-if (!key[KEY_TAB] || !key[KEY_LSHIFT])
-
-
-port_wait_tick();
-}
-
-ply[player_id]->dead = 0;
-clear_keybuf();
-
-
-
-if (!recording)
-summary_scroller_message[0] = 0;
-else {
-if (is_playing_custom_game) {
-strcpy(summary_scroller_message, "Custom mode is crazy fun but does not add to your profile. " "Play Classic Mode to compete in the highscore lists and " "climb in rank!");
-} else {
-
-if (gotHigh) {
-int skipCategories[5];
-int h;
-int achs;
-strcpy(summary_scroller_message, "New personal records!    ");
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-strcpy(summary_scroller_message, isGuest ? "You're playing in guest mode. Start a profile and record your progress!" : hints[new_rand() % 45]);
-
-
-
-} else {
-strcpy(summary_scroller_message, isGuest ? "You're playing in guest mode. Start a profile and record your progress!" : hints[new_rand() % 45]);
-}
-}
-}
-
-
-init_scroller(&summary_scroller, data[54].dat, summary_scroller_message, 640, 30, -1);
-scroll_scroller(&summary_scroller, -150);
-int scrollerTargetY = 0;
-int scrollerY = -20;
-
-
-int new_rank_id; new_rank_id = get_rank_id(profile);
-int rank_bmp_id; rank_bmp_id = new_rank_id + 0x4a;
-int rank_y; rank_y = 0x244;
-int rankTargetY = 320;
-
-while (done) {
-if (closeButtonClicked) return 0;
-
-
-
-cycle_count = 0;
-step_count++;
-
-update_frame();
-
-if (key[KEY_F1]) {
-take_screenshot(swap_screen);
-while (key[KEY_F1]) { }
-}
-
-
-if (hurry_y > -100 && hurry_y < 480) hurry_y -= 2;
-port_snapshot_pre(); draw_frame(swap_screen); port_snapshot_post();
-draw_results(swap_screen, data[gameover_bmp_id].dat, (int)hy, qualify, qualifyValue, is_playing_custom_game ? 0 : (recording != 0));
-if (isGuest && gotHigh && !is_playing_custom_game && recording) {
-textout_centre_ex(swap_screen, data[52].dat, "Enter your initials", 320, (int)(hy * 2 + 80), -1, -1);
-
-if (pos != 0 || (step_count & 4)) if (pos != 0 || (step_count & 4)) textout_centre_ex(swap_screen, data[52].dat, &buf[0], 300, (int)(hy * 2 + 120), -1, -1);
-if (pos != 1 || (step_count & 4)) textout_centre_ex(swap_screen, data[52].dat, &buf[2], 320, (int)(hy * 2 + 120), -1, -1);
-if (pos != 2 || (step_count & 4)) textout_centre_ex(swap_screen, data[52].dat, &buf[4], 340, (int)(hy * 2 + 120), -1, -1);
-if (pos == 3 && (step_count & 4)) textout_centre_ex(swap_screen, data[52].dat, "%", 360, (int)(hy * 2 + 120), -1, -1);
-}
-
-if (new_rank_id != current_rank_id) {
-draw_sprite(swap_screen, data[rank_bmp_id].dat, 20, rank_y);
-textout_ex(swap_screen, data[52].dat, "rank up!", 20, rank_y + 0x46, -1, -1);
-rank_y = (int)((rankTargetY - rank_y) * 0.1 + rank_y);
-}
-
-
-if (summary_scroller_message[0]) {
-scroll_scroller(&summary_scroller, -2);
-drawing_mode(DRAW_MODE_TRANS, 0, 0, 0);
-set_trans_blender(0, 0, 0, 110);
-rectfill(swap_screen, 0, scrollerY, 639, scrollerY + 20, makecol(0, 0, 0));
-rectfill(swap_screen, 0, scrollerY, 639, scrollerY + 18, makecol(0, 0, 0));
-rectfill(swap_screen, 0, scrollerY, 639, scrollerY + 16, makecol(0, 0, 0));
-solid_mode();
-draw_scroller(&summary_scroller, swap_screen, 1, scrollerY, makecol(150, 150, 150));
-if (!draw_scroller(&summary_scroller, swap_screen, 0, scrollerY, makecol(200, 200, 200))) restart_scroller(&summary_scroller);
-
-scrollerY = (int)((scrollerTargetY - scrollerY) * 0.1 + scrollerY);
-}
-
-
-
-if (falling) falling++;
-if (falling > ply[player_id]->level * 5 || falling > 250) {
-play_sound(sounds[6], 0, 1);
-if (custom.falling)
-stop_sample(custom.falling);
-
-
-ply[player_id]->shake = 24; falling = 0;
-}
-if (ply[player_id]->shake) { acquire_screen();
-
-
-blit(swap_screen, screen, 0, new_rand() % 8, 0, 0, swap_screen->w, swap_screen->h); release_screen();
-
-ply[player_id]->shake--; } else
-
-
-blit_to_screen(swap_screen);
-
-
-if (isGuest && gotHigh && !is_playing_custom_game && recording) {
-poll_control(&ctrl, 0);
-if (keypressed()) { if (done == 20) {
-int k; k = readkey() & 0xff; k -= 0x20;
-if (k == -24) k = (signed char)0xa4;
-if (k == 14) k = '.';
-if (k == 1) k = '!';
-if (k != 0x20) {
-for (i = 0; i < len; i++) {
-if (letters[i] == k) {
-
-
-buf[pos * 2] = letters[i];
-pos++; alpha_pos = i; skip_keys = 100;
-if (pos == 3) done = 19;
-}
-}
-}
-}
-}
-if (skip_keys) { skip_keys--; } else {
-if (is_right(&ctrl)) {
-alpha_pos++; skip_keys = 8;
-if (alpha_pos > len) alpha_pos = 0;
-}
-
-if (is_left(&ctrl)) { skip_keys = 8;
-
-alpha_pos--; if (alpha_pos < 0) alpha_pos = len;
-}
-
-if (is_fire(&ctrl)) {
-if (letters[alpha_pos] == (char)0xa4) { if (pos != 0) {
-buf[pos * 2] = '.';
-pos--; } skip_keys = 100;
-
-} else if (pos <= 1) { pos++; skip_keys = 100; } else {
-if (done == 20) {
-
-pos++; done = 19; } skip_keys = 100;
-}
-}
-
-if (key[KEY_DEL] || key[KEY_BACKSPACE]) {
-buf[pos * 2] = '.'; skip_keys = 7;
-if (pos != 0) pos--; } else if (skip_keys) {
-
-
-
-skip_keys--; } }
-if (!is_any(&ctrl) && !key[KEY_DEL] && !key[KEY_BACKSPACE]) skip_keys = 0;
-
-if (pos <= 2) buf[pos * 2] = letters[alpha_pos];
-}
-
-if (done != 20) done--;
-
-poll_control(&ctrl, 0);
-if (!isGuest || !gotHigh || is_playing_custom_game) {
-if (keypressed() || is_fire(&ctrl)) {
-if (done == 20) done = 14;
-}
-}
-
-
-
-if (!key[KEY_TAB] || !key[KEY_LSHIFT])
-
-
-port_wait_tick();
-
-}
-
-
-
-
-
-if (!is_playing_custom_game && recording) {
-char guestName[4]; guestName[0] = buf[0]; guestName[1] = buf[2]; guestName[2] = buf[4]; guestName[3] = 0;
-char postName[32];
-strcpy(postName, isGuest ? guestName : profile->handle);
-
-
-
-
-for (i = 0; i < 15; i++) {
-if (qualify[i] > 0) {
-enter_hisc_table(hisc_tables[i], qualifyValue[i], postName);
-sort_hisc_table(hisc_tables[i]);
-}
-}
-}
-
-}
-
-
-
-
-
-
-if (recording && !debug && !is_playing_custom_game) {
-int f = ply[player_id]->level / 100;
-
-if (f > oldUnlockedFloors && f <= 9) {
-
-fadeOut(16);
-
-
-blit(data[126].dat, swap_screen, 0, 0, 0, 0, 640, 480);
-
-
-set_trans_blender(0, 0, 0, 158);
-drawing_mode(DRAW_MODE_TRANS, 0, 0, 0);
-rectfill(swap_screen, 0, 0, SCREEN_W, SCREEN_H, makecol(0, 0, 0));
-solid_mode();
-
-
-draw_sprite(swap_screen, data[58].dat, 320 - ((BITMAP *)data[58].dat)->w / 2, 20);
-textout_centre_ex(swap_screen, data[52].dat, "A new start floor", 320, 0x12c, -1, -1);
-textout_centre_ex(swap_screen, data[52].dat, "has been unlocked!", 320, 0x15e, -1, -1);
-textout_centre_ex(swap_screen, data[52].dat, "(Get it in the options menu)", 320, 0x1b8, -1, -1);
-play_sound(sounds[2], 0, 0);
-fadeIn(swap_screen, 16);
-while (key[KEY_ESC] || (key[KEY_ENTER] | key[KEY_SPACE])) { }
-while (!key[KEY_ESC] && !key[KEY_ENTER] && !key[KEY_SPACE]) { }
-}
-}
-
-
-
-
-save_config();
-
-
-stopGameMusic();
-if (checkMusicVoiceID >= 0)
-voice_stop(checkMusicVoiceID);
-
-
-if (recording) { if (!debug) if (!debug) {
-in_replay_menu = 1;
-play_again = do_replay_menu();
-in_replay_menu = 0;
-}
-}
-}
-
-
-if (recording) play_sound(speaker[2], 0, 0);
-
-stopGameMusic();
-if (checkMusicVoiceID >= 0)
-voice_stop(checkMusicVoiceID);
-
-
-clear(screen);
-
-return play_again;
+    int playing;
+    int old_map_pos;
+    int level;
+    int diff;
+    int i;
+    int quit;
+    quit = 0;
+    int scroll_acc;
+    int scroll;
+    scroll = -1;
+    int max_scroll;
+    int speeds[9] = {1500, 3000, 4500, 6000, 7500, 9000, 10500, 1800000, 9000000};
+    int next_speed;
+    next_speed = 0;
+    int next_aight;
+    next_aight = 50;
+    int allow_smpl;
+    allow_smpl = 1;
+    int game_over;
+    game_over = 0;
+    int falling;
+    falling = 0;
+    int shake;
+    shake = 0;
+    int flash;
+    int step_count;
+    step_count = 0;
+    int next_floor;
+    next_floor = -1;
+    int play_again;
+    int tot_scroll;
+    int lastX;
+    int lastY;
+    int midX;
+    int midY;
+    int numComboJumps;
+    numComboJumps = 0;
+    int totComboFloors;
+    totComboFloors = 0;
+    int startTime;
+    int endTime;
+    endTime = 0;
+    int lastJumpLength;
+    lastJumpLength = 0;
+
+    int oldUnlockedFloors;
+    int current_rank_id;
+
+    Tcontrol rec_ctrl;
+    rec_ctrl = ctrl;
+
+    if (!itrcheck) {
+        oldUnlockedFloors = profile->best_floor / 100;
+        current_rank_id = get_rank_id(profile);
+    } else {
+        current_rank_id = 0;
+        oldUnlockedFloors = 0;
+    }
+
+    int time_cheat_count;
+    time_cheat_count = 0;
+
+    clock_t clockTimeStart;
+    clock_t clockTimeEnd;
+    double clockElapsed;
+    double totClockTimes;
+
+    int qpc_start;
+    int qpc_end;
+
+    double qpc_elapsed;
+    double totQPCTimes;
+
+    int timeTimeStart;
+    int timeTimeEnd;
+    int timeElapsed;
+    double totTimeTimes;
+
+    int musicCounter;
+    musicCounter = 0;
+    int lastMusicPos;
+    lastMusicPos = 0;
+    float accMusics;
+    accMusics = 0.0f;
+    int totMusics;
+    totMusics = 0;
+
+    if (recording) {
+        demo->tc_posts = 0;
+        for (i = 0; i < 100; i++) {
+            demo->tc_c_data[i] = 0.0f;
+            demo->tc_q_data[i] = 0.0f;
+            demo->tc_t_data[i] = 0.0f;
+            demo->tc_s_data[i] = 0.0f;
+            demo->tc_f_data[i] = 0.0f;
+        }
+    }
+
+    log2file(" setting up play data");
+    fall_count = 0;
+    clock_angle = 0;
+    map.offset = 0;
+
+    fast_forward = 0;
+    fast_fast_forward = 0;
+
+    update_frame();
+    if (!itrcheck) {
+        draw_frame(swap_screen);
+
+        fadeIn(swap_screen, 16);
+        play_sound(custom.yo, 0, 0);
+        startGameMusic();
+    }
+
+    if (!itrcheck)
+        if (bg_beat) {
+            checkMusicVoiceID = play_sample(bg_beat, 0, 128, 1000, 1);
+        }
+
+    cycle_count = 0;
+
+    log2file(" play started");
+    startTime = time(NULL);
+
+    qpc_start = port_qpc_low();
+
+    int qpc_freq;
+
+    clockTimeStart = clock();
+
+    timeTimeStart = time(NULL);
+
+    port_sim_trace_begin();
+    playing = TRUE;
+    while (playing) {
+
+        if (closeButtonClicked)
+            return 0;
+        {
+
+            cycle_count = 0;
+
+            logic_count++;
+            step_count++;
+            fall_count++;
+            time_cheat_count++;
+            musicCounter++;
+
+            if (!itrcheck) {
+                if (lastFocus != hasFocus) {
+                    if (hasFocus) {
+                        if (bg_beat) {
+                            checkMusicVoiceID = play_sample(bg_beat, 0, 128, 1000, 1);
+                        }
+
+                        startGameMusic();
+                        totMusics = 0;
+                        accMusics = 0.0f;
+                        musicCounter = 0;
+                    } else {
+
+                        if (checkMusicVoiceID >= 0) {
+                            voice_stop(checkMusicVoiceID);
+                        }
+                        checkMusicVoiceID = -1;
+
+                        stopGameMusic();
+                    }
+                    lastFocus = hasFocus;
+                }
+            }
+
+            if (!itrcheck) {
+                if (checkMusicVoiceID >= 0) {
+                    int vgp;
+                    vgp = voice_get_position(checkMusicVoiceID);
+                    if (vgp < lastMusicPos) {
+                        musicCounter = 0;
+                    }
+
+                    float a = vgp / 44000.0;
+                    float b;
+
+                    if (a > 0.01) {
+                        b = musicCounter / 50.0;
+                        accMusics += b / a;
+                        totMusics++;
+                    }
+                    lastMusicPos = vgp;
+                }
+            }
+
+            if (recording && map.offset > 100 && !ply[player_id]->dead) {
+
+                if (time_cheat_count == 1000) {
+
+                    double clockSpeed;
+                    double qpcSpeed;
+                    double timeSpeed;
+
+                    clockTimeEnd = clock();
+                    clockElapsed = clockTimeEnd - clockTimeStart;
+                    clockSpeed = (50.0 * clockElapsed) / 1000.0;
+                    if (clockSpeed > 0.0) {
+                        totClockTimes = (1000.0 * clockSpeed) / clockSpeed / 20.0;
+                    } else {
+                        totClockTimes = -0.05;
+                    }
+
+                    qpc_freq = port_qpf_low();
+                    qpc_end = port_qpc_low();
+
+                    qpc_elapsed = qpc_end - qpc_start;
+                    qpcSpeed = (50.0 * qpc_elapsed / qpc_freq) / 20.0;
+                    totQPCTimes = qpcSpeed;
+
+                    timeTimeEnd = time(NULL);
+
+                    timeElapsed = timeTimeEnd - timeTimeStart;
+                    timeSpeed = (50.0 * timeElapsed) / 20.0;
+                    totTimeTimes = timeSpeed;
+                    demo->tc_c_data[demo->tc_posts] = 0.0 + totClockTimes;
+                    demo->tc_q_data[demo->tc_posts] = 0.0 + totQPCTimes;
+                    demo->tc_t_data[demo->tc_posts] = 0.0 + totTimeTimes;
+                    demo->tc_f_data[demo->tc_posts] = ply[player_id]->level;
+                    if (totMusics != 0) {
+                        demo->tc_s_data[demo->tc_posts] = 50.0 * accMusics / totMusics;
+                    }
+                    demo->tc_posts = demo->tc_posts < 98 ? demo->tc_posts + 1 : 99;
+
+                    clockTimeStart = clock();
+
+                    qpc_start = port_qpc_low();
+
+                    timeTimeStart = time(NULL);
+                    totMusics = 0;
+                    accMusics = 0.0f;
+                    time_cheat_count = 0;
+                }
+            }
+
+            if (debug) {
+                if (key[KEY_1]) {
+                    if (allow_smpl)
+                        start_reward(5);
+                }
+                if (key[KEY_2]) {
+                    if (allow_smpl)
+                        start_reward(7);
+                }
+                if (key[KEY_3]) {
+                    if (allow_smpl)
+                        start_reward(15);
+                }
+                if (key[KEY_4]) {
+                    if (allow_smpl)
+                        start_reward(25);
+                }
+                if (key[KEY_5]) {
+                    if (allow_smpl)
+                        start_reward(35);
+                }
+                if (key[KEY_6]) {
+                    if (allow_smpl)
+                        start_reward(50);
+                }
+                if (key[KEY_7]) {
+                    if (allow_smpl)
+                        start_reward(70);
+                }
+                if (key[KEY_8]) {
+                    if (allow_smpl)
+                        start_reward(100);
+                }
+                if (key[KEY_9]) {
+                    if (allow_smpl)
+                        start_reward(140);
+                }
+                if (key[KEY_0]) {
+                    if (allow_smpl)
+                        start_reward(200);
+                }
+                allow_smpl = !(key[KEY_1] || key[KEY_2] || key[KEY_3] || key[KEY_4] || key[KEY_5] ||
+                               key[KEY_6] || key[KEY_7] || key[KEY_8] || key[KEY_9] || key[KEY_0]);
+            }
+
+            midX = (int)ply[player_id]->x;
+            midY = (int)ply[player_id]->y;
+
+            handle_player_input(&ctrl);
+            update_player(ply[player_id]);
+
+            if (!itrcheck) {
+                if (ply[player_id]->rotate && ply[player_id]->in_combo && !options.flash)
+                    create_particle(stars, (int)ply[player_id]->x, (int)ply[player_id]->y - 16);
+
+                for (i = 0; i < 512; i++)
+                    if (stars[i].intensity)
+                        update_particle(&stars[i]);
+            }
+            lastY = midY;
+
+            old_map_pos = map.offset;
+            scroll_acc = 0;
+
+            if (ply[player_id]->y < 160.0) {
+                scroll_acc = 1;
+
+                if (ply[player_id]->y < 140.0)
+                    scroll_acc++;
+                if (ply[player_id]->y < 120.0)
+                    scroll_acc++;
+                if (ply[player_id]->y < 100.0)
+                    scroll_acc++;
+                if (ply[player_id]->y < 80.0)
+                    scroll_acc++;
+                if (ply[player_id]->y < 60.0)
+                    scroll_acc++;
+                if (ply[player_id]->y < 40.0)
+                    scroll_acc += 2;
+                if (ply[player_id]->y < 20.0)
+                    scroll_acc += 2;
+                if (ply[player_id]->y < 0.0)
+                    scroll_acc += 3;
+                map.offset = old_map_pos + scroll_acc;
+
+                ply[player_id]->y =
+                    x87_to_f64(x87_add(x87_from_f64(ply[player_id]->y), x87_from_i32(scroll_acc)));
+                lastY = midY + scroll_acc;
+            }
+            tot_scroll = scroll_acc;
+
+            if (!ply[player_id]->dead)
+                clock_angle++;
+
+            if (map.offset > 100 && !ply[player_id]->dead) {
+                if (scroll == -1)
+                    scroll = start_speeds[demo->start_speed];
+
+                if (!scroll) {
+                    if (step_count & 1) {
+                        map.offset++;
+                        tot_scroll++;
+                        ply[player_id]->y =
+                            x87_to_f64(x87_add(x87_from_f64(ply[player_id]->y), x87_from_f64(1.0)));
+                        lastY++;
+                    }
+                } else {
+                    map.offset += scroll;
+                    tot_scroll += scroll;
+                    ply[player_id]->y =
+                        x87_to_f64(x87_add(x87_from_f64(ply[player_id]->y), x87_from_i32(scroll)));
+                    lastY += scroll;
+                }
+            } else if (!ply[player_id]->dead) {
+                clock_angle = 0;
+                fall_count = 0;
+            }
+
+            any13 = tot_scroll;
+
+            if (hurry_y > -100 && hurry_y < 480)
+                hurry_y -= 2;
+            if (demo->speed_increase)
+                if (!ply[player_id]->dead && speeds[next_speed] < fall_count && scroll < 5) {
+                    ply[player_id]->ccc[next_speed] = ply[player_id]->level;
+
+                    next_speed++;
+                    scroll++;
+                    hurry_y = 479;
+                    play_sound(speaker[0], 0, 0);
+                    play_sound(sounds[4], 0, 0);
+                }
+
+            if (scroll == 5) {
+                fall_count -= 45;
+                if (!ply[player_id]->dead)
+                    clock_angle -= 45;
+            }
+
+            if (old_map_pos % 16 > map.offset % 16) {
+                add_floor(&map);
+
+            } else if (tot_scroll > 15) {
+
+                add_floor(&map);
+            }
+
+            switch (collision_type) {
+            case 0:
+                handle_player_collision_original(midX, lastY);
+                break;
+            case 1:
+                handle_player_collision_old(midX, lastY);
+                break;
+            case 2:
+                handle_player_collision_vector(midX, lastY);
+                break;
+            case 3:
+                handle_player_collision_vector_2(midX, lastY);
+                break;
+            case 4:
+                handle_player_collision_combo(midX, lastY);
+                break;
+            default:
+
+                allegro_message("unknown collision type");
+                break;
+            }
+
+            if (ply[player_id]->rotate)
+                ply[player_id]->angle += itofix(8);
+
+            if (ply[player_id]->in_combo) {
+                ply[player_id]->in_combo--;
+                if (!ply[player_id]->in_combo)
+                    if (ply[player_id]->acc_jumps > 1) {
+                        ply[player_id]->score += ply[player_id]->acc_level * ply[player_id]->acc_level;
+                        int rewResult;
+                        rewResult = start_reward(ply[player_id]->acc_level);
+                        if (recording && !is_playing_custom_game)
+                            profile->rewards[rewResult]++;
+                        totComboFloors += ply[player_id]->acc_level;
+                        numComboJumps++;
+
+                        Tgd_combo c;
+                        c.length = ply[player_id]->acc_level;
+                        c.start = gdComboStart;
+                        c.end = c.start + c.length;
+                        add_combo(gameData, &c);
+
+                        ply[player_id]->latest_combo = ply[player_id]->acc_level;
+                        if (ply[player_id]->acc_level > ply[player_id]->best_combo)
+                            ply[player_id]->best_combo = ply[player_id]->acc_level;
+                    }
+            }
+
+            if (!ply[player_id]->status) {
+
+                level = (get_level(&map, (int)ply[player_id]->y) - 1) / 5;
+
+                diff = level - ply[player_id]->level;
+                if (diff != 0) {
+                    if (diff != gdLastJumpDiff) {
+
+                        jumpSequence.dist = gdLastJumpDiff;
+                        add_jump_sequence(gameData, &jumpSequence);
+
+                        jumpSequence.num = 1;
+                        jumpSequence.start = level - diff;
+
+                    } else
+                        jumpSequence.num++;
+
+                    gdLastJumpDiff = diff;
+                }
+
+                if (level >= ply[player_id]->level) {
+
+                    diff = level - ply[player_id]->level;
+
+                    if (diff != lastJumpLength && diff != 0) {
+                        for (i = 0; i < 5; i++) {
+
+                            if (ply[player_id]->jc[i] > ply[player_id]->jcTop[i])
+                                ply[player_id]->jcTop[i] = ply[player_id]->jc[i];
+
+                            ply[player_id]->jc[i] = 0;
+                        }
+                        lastJumpLength = 0;
+                    }
+
+                    if (diff > 0) {
+                        if (diff <= 5)
+                            ply[player_id]->jc[diff - 1]++;
+                        lastJumpLength = diff;
+                    }
+
+                    if (diff > 0 && diff != 1) {
+                        if (ply[player_id]->in_combo) {
+                            ply[player_id]->acc_level += diff;
+                            ply[player_id]->acc_jumps++;
+                            ply[player_id]->in_combo = 100;
+                        } else {
+                            ply[player_id]->acc_level = diff;
+                            ply[player_id]->acc_jumps = 1;
+                            ply[player_id]->in_combo = 100;
+                        }
+                    }
+
+                    if (diff == 1 && ply[player_id]->in_combo)
+                        ply[player_id]->in_combo = 1;
+
+                    if (!ply[player_id]->in_combo)
+                        gdComboStart = level;
+                } else {
+
+                    if (ply[player_id]->in_combo)
+                        ply[player_id]->in_combo = 1;
+
+                    for (i = 0; i < 5; i++) {
+
+                        if (ply[player_id]->jc[i] > ply[player_id]->jcTop[i])
+                            ply[player_id]->jcTop[i] = ply[player_id]->jc[i];
+
+                        ply[player_id]->jc[i] = 0;
+                    }
+                    lastJumpLength = 0;
+                }
+
+                ply[player_id]->level = level;
+
+                if (!numComboJumps && ply[player_id]->no_combo_top_floor < ply[player_id]->level)
+
+                    ply[player_id]->no_combo_top_floor = gdComboStart;
+            }
+
+            if (ply[player_id]->y > 540.0 && !ply[player_id]->dead) {
+                if (itrcheck)
+                    playing = FALSE;
+                if (ply[player_id]->in_combo && ply[player_id]->acc_jumps > 1)
+                    ply[player_id]->biggest_lost_combo = ply[player_id]->acc_level;
+
+                ply[player_id]->in_combo = 0;
+                ply[player_id]->dead = 1;
+                play_sound(custom.falling, 0, 1);
+
+                endTime = time(0);
+
+                for (i = 0; i < 5; i++) {
+
+                    if (ply[player_id]->jc[i] > ply[player_id]->jcTop[i])
+                        ply[player_id]->jcTop[i] = ply[player_id]->jc[i];
+
+                    ply[player_id]->jc[i] = 0;
+                }
+
+                jumpSequence.dist = gdLastJumpDiff;
+                add_jump_sequence(gameData, &jumpSequence);
+
+                if (!numComboJumps && ply[player_id]->no_combo_top_floor < ply[player_id]->level)
+                    ply[player_id]->no_combo_top_floor = ply[player_id]->level;
+                lastJumpLength = 0;
+                falling = 1;
+            }
+
+            if (ply[player_id]->y > 900.0 && !game_over) {
+
+                play_sound(speaker[1], 0, 0);
+                game_over = 2;
+            }
+
+            if (falling)
+                falling++;
+            if (falling > ply[player_id]->level * 5 || falling > 250) {
+                play_sound(sounds[6], 0, 1);
+                if (custom.falling)
+                    stop_sample(custom.falling);
+
+                ply[player_id]->shake = 24;
+                falling = 0;
+            }
+
+            if (ply[player_id]->level >= next_aight) {
+                play_sound(sounds[2], 0, 0);
+                if (!options.flash)
+                    for (i = 0; i < next_aight / 2; i++) {
+                        int p;
+                        p = create_particle(stars, (new_rand() % 600) + 20, 480);
+                        stars[p].sy = -(((new_rand() % 200) << 16) / 10);
+                    }
+                if (next_aight > 999)
+                    next_aight += 500;
+                else
+
+                    next_aight += 50;
+            }
+
+            if (!ply[player_id]->edge)
+                ply[player_id]->edge_drawn = 0;
+            if (ply[player_id]->edge_drawn) {
+                if (ply[player_id]->edge_drawn == 11 && !ply[player_id]->status)
+                    play_sound(custom.edge, 1, 1);
+                if (ply[player_id]->edge_drawn == 50)
+                    ply[player_id]->edge_drawn = 0;
+            }
+
+            if (debug) {
+                if (ply[player_id]->dead <= 99)
+                    playing = FALSE;
+            }
+
+            else if (recording && ply[player_id]->dead > 100)
+                playing = FALSE;
+
+            if (!itrcheck && key[KEY_F1]) {
+                int pauseTime = time(NULL);
+                take_screenshot(swap_screen);
+                while (key[KEY_F1])
+                    ;
+                int addTime = time(NULL) - pauseTime;
+                if (addTime > 0)
+                    startTime += addTime;
+
+                if (checkMusicVoiceID >= 0) {
+
+                    musicCounter = voice_get_position(checkMusicVoiceID) * 50.0f / 44000.0f;
+                    totMusics = 0;
+                    accMusics = 0.0f;
+                }
+
+                clockTimeStart = clock();
+
+                qpc_start = port_qpc_low();
+
+                timeTimeStart = time(NULL);
+                time_cheat_count = 0;
+            }
+
+            if (ply[player_id]->shake) {
+                ply[player_id]->shake--;
+
+                shake = new_rand() % 8;
+            }
+
+            update_frame();
+            port_sim_trace_tick();
+
+            if (!quit && closeButtonClicked) {
+                quit = 1;
+                playing = FALSE;
+            }
+
+            if (recording) {
+                if (key[KEY_ESC]) {
+                    if (ply[player_id]->dead) {
+                        log2file("  player quit after dying");
+                        playing = 0;
+                    } else {
+
+                        int pauseTime = time(NULL);
+                        int fc = fall_count;
+                        int ca = clock_angle;
+                        log2file("  game paused with esc");
+
+                        for (i = 0; i < 640; i += 2) {
+                            vline(swap_screen, i, 0, 480, 0);
+                            hline(swap_screen, 0, i, 640, 0);
+                        }
+                        textout_centre_ex(swap_screen, data[50].dat, "DO YOU REALLY WANT TO EXIT?", 320, 160,
+                                          -1, -1);
+                        textout_centre_ex(swap_screen, data[52].dat, "Press any key to resume", 320, 210, -1,
+                                          -1);
+                        textout_centre_ex(swap_screen, data[52].dat, "Press ESC to exit", 320, 240, -1, -1);
+                        blit_to_screen(swap_screen);
+                        play_sound(custom.wazup, 0, 1);
+
+                        poll_control(&ctrl, 0);
+                        while (is_any(&ctrl) || is_pause(&ctrl) || (!closeButtonClicked && key[KEY_ESC])) {
+                            poll_control(&ctrl, 0);
+                            rest(2);
+                        }
+                        clear_keybuf();
+                        while (!keypressed() && !is_any(&ctrl) && !is_pause(&ctrl) && !closeButtonClicked &&
+                               !key[KEY_ESC]) {
+                            poll_control(&ctrl, 0);
+                            rest(2);
+                        }
+                        while (!closeButtonClicked && is_pause(&ctrl)) {
+                            poll_control(&ctrl, 0);
+                            rest(2);
+                        }
+                        if (key[KEY_ESC]) {
+
+                            log2file("  game quit from esc pause");
+                            profile->games_quit++;
+                            endTime = time(NULL);
+                            quit = 1;
+                            playing = 0;
+                        }
+                        clear_keybuf();
+
+                        fall_count = fc;
+                        clock_angle = ca;
+                        log2file("  game unpaused");
+                        int addTime = time(NULL) - pauseTime;
+                        if (addTime > 0)
+                            startTime += addTime;
+
+                        if (checkMusicVoiceID >= 0) {
+
+                            musicCounter = (int)(voice_get_position(checkMusicVoiceID) * 50.0 / 44000.0);
+                            totMusics = 0;
+                            accMusics = 0.0f;
+                        }
+
+                        clockTimeStart = clock();
+
+                        qpc_start = port_qpc_low();
+
+                        timeTimeStart = time(NULL);
+                        time_cheat_count = 0;
+                    }
+                }
+
+                if (is_pause(&ctrl) && ply[player_id]->dead == 0) {
+                    int pauseTime = time(NULL);
+                    int fc = fall_count;
+                    int ca = clock_angle;
+                    log2file("  game paused with pause key");
+
+                    for (i = 0; i < 640; i += 2) {
+                        vline(swap_screen, i, 0, 480, 0);
+                        hline(swap_screen, 0, i, 640, 0);
+                    }
+                    textout_centre_ex(swap_screen, data[50].dat, "Game Paused", 320, 160, -1, -1);
+                    textout_centre_ex(swap_screen, data[52].dat, "Press any key to resume", 320, 210, -1, -1);
+                    blit_to_screen(swap_screen);
+                    play_sound(custom.wazup, 0, 1);
+                    poll_control(&ctrl, 0);
+                    while (!closeButtonClicked && (is_any(&ctrl) || is_pause(&ctrl))) {
+                        poll_control(&ctrl, 0);
+                        rest(2);
+                    }
+
+                    clear_keybuf();
+                    while (!keypressed() && !closeButtonClicked) {
+                        if (is_any(&ctrl) || is_pause(&ctrl) || key[KEY_ESC])
+                            break;
+                        poll_control(&ctrl, 0);
+                        rest(2);
+                    }
+
+                    poll_control(&ctrl, 0);
+                    while (!closeButtonClicked && (is_pause(&ctrl) || key[KEY_ESC])) {
+                        poll_control(&ctrl, 0);
+                        rest(2);
+                    }
+
+                    fall_count = fc;
+                    clock_angle = ca;
+                    log2file("  game unpaused");
+                    int addTime = time(NULL) - pauseTime;
+                    if (addTime > 0)
+                        startTime += addTime;
+
+                    if (checkMusicVoiceID >= 0) {
+
+                        musicCounter = (int)(voice_get_position(checkMusicVoiceID) * 50.0 / 44000.0);
+                        totMusics = 0;
+                        accMusics = 0.0f;
+                    }
+
+                    clockTimeStart = clock();
+
+                    qpc_start = port_qpc_low();
+
+                    timeTimeStart = time(NULL);
+                    time_cheat_count = 0;
+                }
+            } else {
+                if (!itrcheck) {
+
+                    poll_control(&rec_ctrl, 0);
+
+                    if (ply[player_id]->dead) {
+
+                        log2file("  replay ended after death");
+                        playing = 0;
+                    }
+
+                    if (key[KEY_ESC]) {
+                        log2file("  quit from replay");
+                        quit = 1;
+                        playing = 0;
+                    }
+
+                    if (key[KEY_SPACE]) {
+                        if (ply[player_id]->dead == 0) {
+                            log2file("  replay paused");
+                            while (key[KEY_SPACE])
+                                poll_control(&rec_ctrl, 1);
+                            while (!key[KEY_SPACE] && !key[KEY_RIGHT] && !key[KEY_ESC] && !key[KEY_UP]) {
+                                poll_control(&rec_ctrl, 1);
+                                if (key[KEY_F1]) {
+                                    take_screenshot(swap_screen);
+                                    while (key[KEY_F1])
+                                        ;
+                                }
+                            }
+                            while (key[KEY_SPACE])
+                                poll_control(&rec_ctrl, 1);
+                            fast_forward = 0;
+                            fast_fast_forward = 0;
+                            log2file("  replay unpaused");
+                        }
+                    }
+                    if (key[KEY_RIGHT]) {
+                        fast_forward++;
+                        fast_fast_forward = 0;
+                    } else
+                        fast_forward = 0;
+
+                    if (key[KEY_UP]) {
+                        if (!ply[player_id]->dead && ply[player_id]->level < demo->floor - 10) {
+                            fast_fast_forward++;
+                            fast_forward = 0;
+                            next_floor = ((ply[player_id]->level + 100) / 100) * 100;
+
+                            next_floor = MIN(next_floor, demo->floor - 10);
+                        } else {
+                            fast_fast_forward = 0;
+                            next_floor = -1;
+                        }
+                    }
+
+                    else if (ply[player_id]->level >= next_floor || ply[player_id]->dead) {
+                        fast_fast_forward = 0;
+                        next_floor = -1;
+                    }
+                }
+            }
+
+            if (!itrcheck) {
+                static unsigned int draw_counter;
+                unsigned int frame_step = fast_fast_forward ? 32 : (fast_forward ? 4 : 1);
+                draw_counter++;
+                if (!quit && draw_counter % frame_step == 0) {
+                    draw_frame(swap_screen);
+
+                    if (ply[player_id]->shake) {
+                        acquire_screen();
+
+                        blit(swap_screen, swap_screen, 0, shake, 0, 0, swap_screen->w, swap_screen->h);
+                        blit_to_screen(swap_screen);
+                        release_screen();
+                    } else {
+
+                        blit_to_screen(swap_screen);
+                    }
+
+                    if (debug && key[KEY_TAB] && key[KEY_LSHIFT]) {
+                        for (int tick = 0; tick < 8; ++tick)
+                            port_wait_tick();
+                    } else {
+                        port_wait_tick();
+                    }
+                }
+            }
+        }
+    }
+
+    port_sim_trace_end();
+    if (recording) {
+        int addTime = endTime - startTime;
+        if (addTime > 0)
+            profile->seconds_spent_playing += addTime;
+    } else {
+
+        gameData->score = ply[player_id]->level * 10 + ply[player_id]->score;
+        gameData->floor = ply[player_id]->level;
+        gameData->combo = ply[player_id]->best_combo;
+        gameData->no_combo_top_floor = ply[player_id]->no_combo_top_floor;
+        gameData->biggest_lost_combo = ply[player_id]->biggest_lost_combo;
+
+        for (i = 0; i < 5; i++)
+            gameData->ccc[i] = ply[player_id]->ccc[i];
+
+        for (i = 0; i < 5; i++)
+            gameData->jc[i] = ply[player_id]->jcTop[i];
+        {
+
+            int keys_pressed[7] = {0};
+            int key_flag[7] = {16, 1, 2, 4, 8, 32, 128};
+            int last_keys[7] = {0};
+
+            if (demo->size > 0) {
+                for (i = 0; i < demo->size; i++) {
+                    int k;
+                    for (k = 0; k < 7; k++) {
+                        if (!last_keys[k] && (key_flag[k] & demo->data[i].key_flags))
+                            keys_pressed[k]++;
+
+                        last_keys[k] = key_flag[k] & demo->data[i].key_flags;
+                    }
+                }
+            }
+            gameData->jump = keys_pressed[0];
+            gameData->left = keys_pressed[1];
+            gameData->right = keys_pressed[2];
+
+            if (itrcheck) {
+                char *xmlStr = getGameDataXML(gameData);
+                printf("%s", xmlStr);
+                free(xmlStr);
+                return 0;
+            }
+        }
+    }
+
+    log2file(" play ended");
+    fast_forward = 0;
+    fast_fast_forward = 0;
+
+    if (recording) {
+        if (!quit) {
+
+            demo->score = ply[player_id]->level * 10 + ply[player_id]->score;
+            demo->floor = ply[player_id]->level;
+            demo->combo = ply[player_id]->best_combo;
+            demo->rejump = options.jump_hold;
+            demo->no_combo_top_floor = ply[player_id]->no_combo_top_floor;
+            demo->biggest_lost_combo = ply[player_id]->biggest_lost_combo;
+
+            for (i = 0; i < 5; i++)
+                demo->ccc[i] = ply[player_id]->ccc[i];
+
+            for (i = 0; i < 5; i++)
+                demo->jc[i] = ply[player_id]->jcTop[i];
+
+            if (!is_playing_custom_game) {
+                profile->games_played++;
+
+                profile->total_floors += demo->floor;
+                profile->total_score += demo->score;
+                profile->total_combos += numComboJumps;
+                profile->total_combo_floors += totComboFloors;
+                for (i = 0; i < 5; i++) {
+                    if (demo->ccc[i] > 0) {
+                        profile->cccNum[i]++;
+                        profile->cccTotal[i] += demo->ccc[i];
+                    }
+                }
+            } else {
+
+                profile->custom_games_played++;
+            }
+
+            if (!file_exists(replay_directory, -1, NULL))
+
+                port_mkdir(replay_directory);
+
+            if (!is_playing_custom_game) {
+                if (profile->best_floor < demo->floor) {
+                    profile->best_floor = demo->floor;
+                    myDeleteFile(replay_directory, profile->best_replay_names[2]);
+                    port_best_replay_name(profile->best_replay_names[2], profile->handle,
+                                          "_best_floor_%d.itr", demo->floor);
+                    save_replay(replay_directory, profile->best_replay_names[2], demo, rec_pos + 2, 1);
+                    new_personal_best[2] = 1;
+                }
+
+                if (profile->best_combo < demo->combo) {
+                    profile->best_combo = demo->combo;
+                    myDeleteFile(replay_directory, profile->best_replay_names[1]);
+                    port_best_replay_name(profile->best_replay_names[1], profile->handle,
+                                          "_best_combo_%d.itr", demo->combo);
+                    save_replay(replay_directory, profile->best_replay_names[1], demo, rec_pos + 2, 1);
+                    new_personal_best[1] = 1;
+                }
+
+                if (profile->best_score < demo->score) {
+                    profile->best_score = demo->score;
+                    myDeleteFile(replay_directory, profile->best_replay_names[0]);
+                    port_best_replay_name(profile->best_replay_names[0], profile->handle,
+                                          "_best_score_%d.itr", demo->score);
+                    save_replay(replay_directory, profile->best_replay_names[0], demo, rec_pos + 2, 1);
+                    new_personal_best[0] = 1;
+                }
+
+                if (profile->no_combo_top_floor < ply[player_id]->no_combo_top_floor) {
+                    profile->no_combo_top_floor = ply[player_id]->no_combo_top_floor;
+                    myDeleteFile(replay_directory, profile->best_replay_names[4]);
+                    port_best_replay_name(profile->best_replay_names[4], profile->handle,
+                                          "_best_no_combo_%d.itr", demo->no_combo_top_floor);
+                    save_replay(replay_directory, profile->best_replay_names[4], demo, rec_pos + 2, 1);
+                    new_personal_best[4] = 1;
+                }
+
+                if (profile->biggest_lost_combo < ply[player_id]->biggest_lost_combo) {
+                    profile->biggest_lost_combo = ply[player_id]->biggest_lost_combo;
+                    myDeleteFile(replay_directory, profile->best_replay_names[3]);
+                    port_best_replay_name(profile->best_replay_names[3], profile->handle,
+                                          "_best_lost_combo_%d.itr", demo->biggest_lost_combo);
+                    save_replay(replay_directory, profile->best_replay_names[3], demo, rec_pos + 2, 1);
+                    new_personal_best[3] = 1;
+                }
+
+                for (i = 1; i < 6; i++) {
+                    if (profile->ccc[i - 1] < ply[player_id]->ccc[i - 1]) {
+                        profile->ccc[i - 1] = ply[player_id]->ccc[i - 1];
+                        myDeleteFile(replay_directory, profile->best_replay_names[4 + i]);
+                        port_best_replay_name(profile->best_replay_names[4 + i], profile->handle,
+                                              "_best_cc%d_%d.itr", i, ply[player_id]->ccc[i - 1]);
+                        save_replay(replay_directory, profile->best_replay_names[4 + i], demo, rec_pos + 2,
+                                    1);
+                        new_personal_best[4 + i] = 1;
+                    }
+                }
+
+                for (i = 1; i < 6; i++) {
+                    if (profile->jc[i - 1] < ply[player_id]->jcTop[i - 1]) {
+                        profile->jc[i - 1] = ply[player_id]->jcTop[i - 1];
+                        myDeleteFile(replay_directory, profile->best_replay_names[9 + i]);
+                        port_best_replay_name(profile->best_replay_names[9 + i], profile->handle,
+                                              "_best_jj%d_%d.itr", i, ply[player_id]->jcTop[i - 1]);
+                        save_replay(replay_directory, profile->best_replay_names[9 + i], demo, rec_pos + 2,
+                                    1);
+                        new_personal_best[9 + i] = 1;
+                    }
+                }
+            }
+
+            if (save_replay(replay_directory, "last_game.itr", demo, rec_pos + 2, 1) < 0) {
+                my_alert("Failed to save replay.", "(last_game.itr)", 0, 1);
+                uberChecksum = 0;
+            } else {
+
+                char fbuf[2048];
+                sprintf(fbuf, "%slast_game.itr", replay_directory);
+                Treplay *rr;
+                rr = load_replay(fbuf);
+                if (rr) {
+                    uberChecksum = calc_replay_checksum(demo);
+                    destroy_replay(rr);
+                }
+            }
+        }
+    }
+
+    syncProfileFromOptions();
+    save_profile(profile);
+    play_again = 0;
+    if (!quit && !closeButtonClicked) {
+        float hy;
+        int gotHigh;
+        gotHigh = 0;
+
+        int qualify[15];
+        int qualifyValue[15];
+        for (i = 0; i < 15; i++)
+            qualify[i] = 0;
+
+        qualifyValue[0] = ply[player_id]->level * 10 + ply[player_id]->score;
+        qualifyValue[2] = ply[player_id]->level;
+        qualifyValue[1] = ply[player_id]->best_combo;
+        qualifyValue[3] = ply[player_id]->biggest_lost_combo;
+        qualifyValue[4] = ply[player_id]->no_combo_top_floor;
+        for (i = 0; i < 5; i++) {
+            qualifyValue[5 + i] = ply[player_id]->ccc[i];
+            qualifyValue[10 + i] = ply[player_id]->jcTop[i];
+        }
+
+        for (i = 0; i < 15; i++) {
+            qualify[i] = qualify_hisc_table(hisc_tables[i], qualifyValue[i]);
+            gotHigh += qualify[i];
+        }
+
+        if (!recording)
+            gotHigh = 0;
+
+        int gameover_bmp_id;
+        gameover_bmp_id = gotHigh > 0 ? 62 : 55;
+        if (is_playing_custom_game)
+            gameover_bmp_id = 0x37;
+
+        if (gotHigh && !is_playing_custom_game) {
+            log2file(" player qualified for highscore");
+            play_sound(sounds[7], 0, 0);
+        } else {
+
+            log2file(" player did not qualify for highscore");
+            play_sound(speaker[1], 0, 0);
+        }
+
+        if (!debug) {
+            int done = 20;
+            int alpha_pos = 0;
+            int pos = 0;
+            char letters[31] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ .\244\0";
+            int len = strlen(letters) - 1;
+            char buf[8] = {'.', 0, '.', 0, '.', 0, 0, 0};
+            int skip_keys = 0;
+
+            int isGuest = !stricmp(profile->handle, "guest");
+            hy = 480.0f;
+            float hyTarget = 140.0f;
+            while (hy > hyTarget) {
+                cycle_count = 0;
+                ply[player_id]->dead -= 16;
+
+                hy = hy + (130.0f - hy) * 0.1;
+                update_frame();
+                for (i = 0; i < 512; i++)
+                    if (stars[i].intensity)
+                        update_particle(&stars[i]);
+                if (hurry_y > -100 && hurry_y < 480)
+                    hurry_y -= 2;
+                draw_frame(swap_screen);
+                draw_results(swap_screen, data[gameover_bmp_id].dat, (int)hy, qualify, qualifyValue,
+                             is_playing_custom_game ? 0 : (recording != 0));
+                if (isGuest && gotHigh && !is_playing_custom_game && recording) {
+                    textout_centre_ex(swap_screen, data[52].dat, "Enter your initials", 320,
+                                      (int)(hy * 2 + 80), -1, -1);
+                }
+
+                if (falling)
+                    falling++;
+                if (falling > ply[player_id]->level * 5 || falling > 250) {
+                    play_sound(sounds[6], 0, 1);
+                    if (custom.falling)
+                        stop_sample(custom.falling);
+
+                    ply[player_id]->shake = 24;
+                    falling = 0;
+                }
+                if (ply[player_id]->shake) {
+                    acquire_screen();
+
+                    blit(swap_screen, screen, 0, new_rand() % 8, 0, 0, swap_screen->w, swap_screen->h);
+                    release_screen();
+
+                    ply[player_id]->shake--;
+                } else
+
+                    blit_to_screen(swap_screen);
+
+                if (key[KEY_F1]) {
+                    take_screenshot(swap_screen);
+                    while (key[KEY_F1]) {
+                    }
+                }
+
+                if (!key[KEY_TAB] || !key[KEY_LSHIFT])
+
+                    port_wait_tick();
+            }
+
+            ply[player_id]->dead = 0;
+            clear_keybuf();
+
+            if (!recording)
+                summary_scroller_message[0] = 0;
+            else {
+                if (is_playing_custom_game) {
+                    strcpy(summary_scroller_message,
+                           "Custom mode is crazy fun but does not add to your profile. "
+                           "Play Classic Mode to compete in the highscore lists and "
+                           "climb in rank!");
+                } else {
+
+                    if (gotHigh) {
+                        int skipCategories[5];
+                        int h;
+                        int achs;
+                        strcpy(summary_scroller_message, "New personal records!    ");
+
+                        strcpy(summary_scroller_message,
+                               isGuest
+                                   ? "You're playing in guest mode. Start a profile and record your progress!"
+                                   : hints[new_rand() % 45]);
+
+                    } else {
+                        strcpy(summary_scroller_message,
+                               isGuest
+                                   ? "You're playing in guest mode. Start a profile and record your progress!"
+                                   : hints[new_rand() % 45]);
+                    }
+                }
+            }
+
+            init_scroller(&summary_scroller, data[54].dat, summary_scroller_message, 640, 30, -1);
+            scroll_scroller(&summary_scroller, -150);
+            int scrollerTargetY = 0;
+            int scrollerY = -20;
+
+            int new_rank_id;
+            new_rank_id = get_rank_id(profile);
+            int rank_bmp_id;
+            rank_bmp_id = new_rank_id + 0x4a;
+            int rank_y;
+            rank_y = 0x244;
+            int rankTargetY = 320;
+
+            while (done) {
+                if (closeButtonClicked)
+                    return 0;
+
+                cycle_count = 0;
+                step_count++;
+
+                update_frame();
+
+                if (key[KEY_F1]) {
+                    take_screenshot(swap_screen);
+                    while (key[KEY_F1]) {
+                    }
+                }
+
+                if (hurry_y > -100 && hurry_y < 480)
+                    hurry_y -= 2;
+                draw_frame(swap_screen);
+                draw_results(swap_screen, data[gameover_bmp_id].dat, (int)hy, qualify, qualifyValue,
+                             is_playing_custom_game ? 0 : (recording != 0));
+                if (isGuest && gotHigh && !is_playing_custom_game && recording) {
+                    textout_centre_ex(swap_screen, data[52].dat, "Enter your initials", 320,
+                                      (int)(hy * 2 + 80), -1, -1);
+
+                    if (pos != 0 || (step_count & 4))
+                        textout_centre_ex(swap_screen, data[52].dat, &buf[0], 300, (int)(hy * 2 + 120), -1,
+                                          -1);
+                    if (pos != 1 || (step_count & 4))
+                        textout_centre_ex(swap_screen, data[52].dat, &buf[2], 320, (int)(hy * 2 + 120), -1,
+                                          -1);
+                    if (pos != 2 || (step_count & 4))
+                        textout_centre_ex(swap_screen, data[52].dat, &buf[4], 340, (int)(hy * 2 + 120), -1,
+                                          -1);
+                    if (pos == 3 && (step_count & 4))
+                        textout_centre_ex(swap_screen, data[52].dat, "%", 360, (int)(hy * 2 + 120), -1, -1);
+                }
+
+                if (new_rank_id != current_rank_id) {
+                    draw_sprite(swap_screen, data[rank_bmp_id].dat, 20, rank_y);
+                    textout_ex(swap_screen, data[52].dat, "rank up!", 20, rank_y + 0x46, -1, -1);
+                    rank_y = (int)((rankTargetY - rank_y) * 0.1 + rank_y);
+                }
+
+                if (summary_scroller_message[0]) {
+                    scroll_scroller(&summary_scroller, -2);
+                    drawing_mode(DRAW_MODE_TRANS, 0, 0, 0);
+                    set_trans_blender(0, 0, 0, 110);
+                    rectfill(swap_screen, 0, scrollerY, 639, scrollerY + 20, makecol(0, 0, 0));
+                    rectfill(swap_screen, 0, scrollerY, 639, scrollerY + 18, makecol(0, 0, 0));
+                    rectfill(swap_screen, 0, scrollerY, 639, scrollerY + 16, makecol(0, 0, 0));
+                    solid_mode();
+                    draw_scroller(&summary_scroller, swap_screen, 1, scrollerY, makecol(150, 150, 150));
+                    if (!draw_scroller(&summary_scroller, swap_screen, 0, scrollerY, makecol(200, 200, 200)))
+                        restart_scroller(&summary_scroller);
+
+                    scrollerY = (int)((scrollerTargetY - scrollerY) * 0.1 + scrollerY);
+                }
+
+                if (falling)
+                    falling++;
+                if (falling > ply[player_id]->level * 5 || falling > 250) {
+                    play_sound(sounds[6], 0, 1);
+                    if (custom.falling)
+                        stop_sample(custom.falling);
+
+                    ply[player_id]->shake = 24;
+                    falling = 0;
+                }
+                if (ply[player_id]->shake) {
+                    acquire_screen();
+
+                    blit(swap_screen, screen, 0, new_rand() % 8, 0, 0, swap_screen->w, swap_screen->h);
+                    release_screen();
+
+                    ply[player_id]->shake--;
+                } else
+
+                    blit_to_screen(swap_screen);
+
+                if (isGuest && gotHigh && !is_playing_custom_game && recording) {
+                    poll_control(&ctrl, 0);
+                    if (keypressed()) {
+                        if (done == 20) {
+                            int k;
+                            k = readkey() & 0xff;
+                            k -= 0x20;
+                            if (k == -24)
+                                k = (signed char)0xa4;
+                            if (k == 14)
+                                k = '.';
+                            if (k == 1)
+                                k = '!';
+                            if (k != 0x20) {
+                                for (i = 0; i < len; i++) {
+                                    if (letters[i] == k) {
+
+                                        buf[pos * 2] = letters[i];
+                                        pos++;
+                                        alpha_pos = i;
+                                        skip_keys = 100;
+                                        if (pos == 3)
+                                            done = 19;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (skip_keys) {
+                        skip_keys--;
+                    } else {
+                        if (is_right(&ctrl)) {
+                            alpha_pos++;
+                            skip_keys = 8;
+                            if (alpha_pos > len)
+                                alpha_pos = 0;
+                        }
+
+                        if (is_left(&ctrl)) {
+                            skip_keys = 8;
+
+                            alpha_pos--;
+                            if (alpha_pos < 0)
+                                alpha_pos = len;
+                        }
+
+                        if (is_fire(&ctrl)) {
+                            if (letters[alpha_pos] == (char)0xa4) {
+                                if (pos != 0) {
+                                    buf[pos * 2] = '.';
+                                    pos--;
+                                }
+                                skip_keys = 100;
+
+                            } else if (pos <= 1) {
+                                pos++;
+                                skip_keys = 100;
+                            } else {
+                                if (done == 20) {
+
+                                    pos++;
+                                    done = 19;
+                                }
+                                skip_keys = 100;
+                            }
+                        }
+
+                        if (key[KEY_DEL] || key[KEY_BACKSPACE]) {
+                            buf[pos * 2] = '.';
+                            skip_keys = 7;
+                            if (pos != 0)
+                                pos--;
+                        } else if (skip_keys) {
+
+                            skip_keys--;
+                        }
+                    }
+                    if (!is_any(&ctrl) && !key[KEY_DEL] && !key[KEY_BACKSPACE])
+                        skip_keys = 0;
+
+                    if (pos <= 2)
+                        buf[pos * 2] = letters[alpha_pos];
+                }
+
+                if (done != 20)
+                    done--;
+
+                poll_control(&ctrl, 0);
+                if (!isGuest || !gotHigh || is_playing_custom_game) {
+                    if (keypressed() || is_fire(&ctrl)) {
+                        if (done == 20)
+                            done = 14;
+                    }
+                }
+
+                if (!key[KEY_TAB] || !key[KEY_LSHIFT])
+
+                    port_wait_tick();
+            }
+
+            if (!is_playing_custom_game && recording) {
+                char guestName[4];
+                guestName[0] = buf[0];
+                guestName[1] = buf[2];
+                guestName[2] = buf[4];
+                guestName[3] = 0;
+                char postName[32];
+                strcpy(postName, isGuest ? guestName : profile->handle);
+
+                for (i = 0; i < 15; i++) {
+                    if (qualify[i] > 0) {
+                        enter_hisc_table(hisc_tables[i], qualifyValue[i], postName);
+                        sort_hisc_table(hisc_tables[i]);
+                    }
+                }
+            }
+        }
+
+        if (recording && !debug && !is_playing_custom_game) {
+            int f = ply[player_id]->level / 100;
+
+            if (f > oldUnlockedFloors && f <= 9) {
+
+                fadeOut(16);
+
+                blit(data[126].dat, swap_screen, 0, 0, 0, 0, 640, 480);
+
+                set_trans_blender(0, 0, 0, 158);
+                drawing_mode(DRAW_MODE_TRANS, 0, 0, 0);
+                rectfill(swap_screen, 0, 0, SCREEN_W, SCREEN_H, makecol(0, 0, 0));
+                solid_mode();
+
+                draw_sprite(swap_screen, data[58].dat, 320 - ((BITMAP *)data[58].dat)->w / 2, 20);
+                textout_centre_ex(swap_screen, data[52].dat, "A new start floor", 320, 0x12c, -1, -1);
+                textout_centre_ex(swap_screen, data[52].dat, "has been unlocked!", 320, 0x15e, -1, -1);
+                textout_centre_ex(swap_screen, data[52].dat, "(Get it in the options menu)", 320, 0x1b8, -1,
+                                  -1);
+                play_sound(sounds[2], 0, 0);
+                fadeIn(swap_screen, 16);
+                while (key[KEY_ESC] || (key[KEY_ENTER] | key[KEY_SPACE])) {
+                }
+                while (!key[KEY_ESC] && !key[KEY_ENTER] && !key[KEY_SPACE]) {
+                }
+            }
+        }
+
+        save_config();
+
+        stopGameMusic();
+        if (checkMusicVoiceID >= 0)
+            voice_stop(checkMusicVoiceID);
+
+        if (recording && !debug) {
+            in_replay_menu = 1;
+            play_again = do_replay_menu();
+            in_replay_menu = 0;
+        }
+    }
+
+    if (recording)
+        play_sound(speaker[2], 0, 0);
+
+    stopGameMusic();
+    if (checkMusicVoiceID >= 0)
+        voice_stop(checkMusicVoiceID);
+
+    clear(screen);
+
+    return play_again;
 }
 
 void show_credits(void)
@@ -5686,7 +4015,6 @@ void show_credits(void)
         port_wait_tick();
         gc++;
     }
-
 
     fadeOut(16);
 }
@@ -5926,7 +4254,7 @@ void run_demo(char *file_name)
     }
 }
 
-/* Partial recovery of main.c:5337, 0x4073f8..0x4076c0.  The replay menu
+/* The replay menu
  * uses a striped datafile backdrop and overlays the optional summary scroll. */
 void replay_menu_callback(void)
 {
@@ -5962,23 +4290,19 @@ static int get_string_body(BITMAP *bmp, char *string, int w, int max_chars, FONT
     int c;
     int i = strlen(string);
 
-
     if (!block)
         return -1;
-
 
     blit(bmp, block, pos_x - 1, pos_y - 1, 0, 0, block->w, block->h);
 
     while (key[KEY_ENTER] || key[KEY_SPACE]);
     clear_keybuf();
 
-
     while (!closeButtonClicked) {
         tick++;
         cycle_count = 0;
 
         checkMenuFocus();
-
 
         string[i] = (tick & 8) ? '|' : ' ';
         string[i + 1] = 0;
@@ -5987,7 +4311,6 @@ static int get_string_body(BITMAP *bmp, char *string, int w, int max_chars, FONT
         if (bg_color >= 0) rectfill(bmp, pos_x, pos_y, pos_x + block->w - 1, pos_y + block->h - 3, bg_color);
         textout_ex(bmp, f, string, pos_x + 2, pos_y, colour, -1);
         blit_to_screen(bmp);
-
 
         if (keypressed()) {
             c = readkey();
@@ -6004,7 +4327,6 @@ static int get_string_body(BITMAP *bmp, char *string, int w, int max_chars, FONT
                     destroy_bitmap(block);
                     return -2;
 
-
                 case KEY_BACKSPACE:
 
                     if (--i < 0) i = 0;
@@ -6015,14 +4337,12 @@ static int get_string_body(BITMAP *bmp, char *string, int w, int max_chars, FONT
                     destroy_bitmap(block);
                     return 0;
 
-
                 default:
                     if (i < max_chars - 2 && strchr(letters, c)) {
 
                         if ((c >> 8) != KEY_SPACE || i) {
 
                             if (w - 9 > text_length(f, string)) {
-
 
                                 string[i] = c;
                                 i++;
@@ -6031,8 +4351,6 @@ static int get_string_body(BITMAP *bmp, char *string, int w, int max_chars, FONT
                     }
             }
         }
-
-
 
         port_wait_tick();
     }
@@ -6102,7 +4420,7 @@ int do_replay_menu(void)
             char fname[512];
             char pname[512];
             char comment[512];
-            char fpath[512];
+            char fpath[sizeof(replay_directory) + 512];
             char buffer[1024];
             int status = !isGuest;
             int action;
@@ -6127,7 +4445,7 @@ int do_replay_menu(void)
                          makecol(50,50,50));
                 blit_to_screen(swap_screen);
                 if (status==0) {
-                    action=get_string(swap_screen,pname,340,512,data[54].dat,
+                    action=get_string(swap_screen,pname,340,sizeof(demo->name),data[54].dat,
                                      140,210,makecol(0,0,0),makecol(255,255,255));
                     replaceBadCharacters(pname,'_');
                     action++;
@@ -6147,7 +4465,7 @@ int do_replay_menu(void)
                 }
                 else if (status==1) {
                     if (!fname[0] && pname[0]) {
-                        sprintf(fname,"%s_%d_%d_%d",pname,demo->score,
+                        snprintf(fname,sizeof(fname),"%.30s_%d_%d_%d",pname,demo->score,
                                 demo->floor,demo->combo);
                         replaceBadCharacters(fname,'_');
                     }
@@ -6210,7 +4528,7 @@ int do_replay_menu(void)
                     if (demo) {
                         thisChecksum=calc_replay_checksum(demo);
                         if (thisChecksum==uberChecksum) {
-                        strncpy(demo->name,pname,30);
+                        snprintf(demo->name, sizeof(demo->name), "%.30s", pname);
                         strcpy(demo->comment,comment);
                         replace_extension(buffer,fname,"itr",512);
                         sprintf(fpath,"%s%s",replay_directory,buffer);
@@ -6248,7 +4566,7 @@ int do_replay_menu(void)
     return play_again;
 }
 
-/* Partial recovery of main.c:5650, 0x40d454..0x40da56.  This mandatory
+/* This mandatory
  * first-run flow captures the display, creates or loads a profile, and
  * returns with the profile list and remembered handle synchronized. */
 void force_create_profile(void)
@@ -6492,6 +4810,5 @@ int _mangled_main(int argc, char **argv)
     log2file("\nDone...");
     return 0;
 }
-
 
 END_OF_MAIN()

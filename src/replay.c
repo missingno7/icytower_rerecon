@@ -82,40 +82,6 @@ int my_strcmp(const void *c, const void *d);
 void update_file_list(char *path);
 Treplay *replay_selector(Tcontrol *ctrl, char *path);
 
-/* Forward declarations; definitions follow in their original source order. */
-int get_sort_method(void);
-void set_sort_method(int sm);
-Treplay *create_replay(int size);
-void destroy_replay(Treplay *r);
-unsigned int hash(unsigned int a);
-int calc_replay_checksum_131(Treplay *r);
-int calc_replay_checksum(Treplay *r);
-int get_replay_property(const char *filename, int property);
-Treplay *load_replay(const char *filename);
-int save_replay(const char *path, const char *file, Treplay *r, int size, int make_new_date);
-void draw_replay_selector(BITMAP *bmp, Treplay *rep, Treplay_post *file_list, int selection, int offset, int max_posts, int x, int y);
-int add_itr_file(const char *filename, int attrib, void *param);
-int my_strcmp(const void *c, const void *d);
-void update_file_list(char *path);
-Treplay *replay_selector(Tcontrol *ctrl, char *path);
-
-/* Forward declarations; definitions follow in their original source order. */
-int get_sort_method(void);
-void set_sort_method(int sm);
-Treplay *create_replay(int size);
-void destroy_replay(Treplay *r);
-unsigned int hash(unsigned int a);
-int calc_replay_checksum_131(Treplay *r);
-int calc_replay_checksum(Treplay *r);
-int get_replay_property(const char *filename, int property);
-Treplay *load_replay(const char *filename);
-int save_replay(const char *path, const char *file, Treplay *r, int size, int make_new_date);
-void draw_replay_selector(BITMAP *bmp, Treplay *rep, Treplay_post *file_list, int selection, int offset, int max_posts, int x, int y);
-int add_itr_file(const char *filename, int attrib, void *param);
-int my_strcmp(const void *c, const void *d);
-void update_file_list(char *path);
-Treplay *replay_selector(Tcontrol *ctrl, char *path);
-
 int get_sort_method(void) { return sort_method; }
 
 void set_sort_method(int sm) { sort_method = sm; }
@@ -783,29 +749,16 @@ int add_itr_file(const char *filename, int attrib, void *param)
 
 int my_strcmp(const void *c, const void *d)
 {
-    Treplay_post *a;
-    Treplay_post *b;
-    int av, bv;
+    const Treplay_post *a = c;
+    const Treplay_post *b = d;
 
-    a = (Treplay_post *)c;
-    b = (Treplay_post *)d;
-    if (a->directory != b->directory) {
-        if (a->directory == b->directory)
-            return -1;
-        if (a->directory == 1)
-            return -1;
-        return 1;
-    }
-    if (!a->directory) {
-        if (a->directory)
-            return -1;
-        if ((unsigned int)(sort_method - 2) <= 2U) {
-            av = get_replay_property(a->full_path, sort_method);
-            bv = get_replay_property(b->full_path, sort_method);
-            if (av > bv)
-                return -1;
-            return 1;
-        }
+    if (a->directory != b->directory)
+        return a->directory ? -1 : 1;
+    if (!a->directory && sort_method >= 2 && sort_method <= 4) {
+        int av = get_replay_property(a->full_path, sort_method);
+        int bv = get_replay_property(b->full_path, sort_method);
+        if (av != bv)
+            return av > bv ? -1 : 1;
     }
     return stricmp(a->full_path, b->full_path);
 }

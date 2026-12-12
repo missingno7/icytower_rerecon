@@ -128,23 +128,6 @@ int save_profile(Tprofile_create *p);
 int draw_buffer(BITMAP *bmp, char *buffer, int x, int y);
 int view_profile(Tprofile*);
 
-/* Forward declarations; definitions follow in their original source order. */
-unsigned int hash2(unsigned int a);
-int generate_profile_checksum(Tprofile_checksum *p);
-Tprofile_create *create_profile(char *handle, int overwrite);
-inline int get_rank_id(Tprofile_rank *profile);
-inline char *get_rank(Tprofile_rank *profile);
-void set_next_rank_message(char *buf, Tprofile_rank *p);
-void delete_profile(char *handle);
-Tprofile_load *load_profile(char *handle);
-char *profile_data_page_extra(Tprofile_extra *p);
-char *profile_data_page_general(Tprofile_general *p, char *filler);
-char *profile_data_page_basic(Tprofile_basic *p);
-char *profile_data_page_advanced(Tprofile_advanced *p);
-int save_profile(Tprofile_create *p);
-int draw_buffer(BITMAP *bmp, char *buffer, int x, int y);
-int view_profile(Tprofile*);
-
 #include "recovered/Tavailable_profile.h"
 extern int rebuild_profile_list(Tavailable_profile **profs);
 void draw_profile_selector(BITMAP *bmp, Tprofile *current_profile, Tavailable_profile *profiles, int numProfiles, int selection, int offset, int max_posts, int x, int y);

@@ -1,16 +1,17 @@
 /*
  * Game side of the render snapshots (port/sim/snapshot.h).
  *
- * play() brackets every draw_frame(swap_screen) with port_snapshot_pre()
- * and port_snapshot_post().  The capture reads the game state exactly as
- * draw_frame() used it and repeats draw_frame()'s presentation decisions
- * (player pose, sprite offsets, HUD shake) without changing any state, so
+ * draw_frame() brackets the software draw with port_snapshot_pre()
+ * and port_snapshot_post(pose).  The capture reads the game state exactly as
+ * draw_frame() used it and accepts the selected sprite and offsets
+ * directly from the software draw without changing any state, so
  * the historical software frame and the snapshot always describe the same
  * picture.  Then swap_screen's display list is reset to an "underlay"
  * marker: everything drawn after this point in the frame (results panel,
  * pause text, fades) is an overlay on top of the modern world rendering.
  */
 #include <string.h>
+#include "player_pose.h"
 #include "port/input/touch.h"
 #include <allegro.h>
 #include "recovered_types.h"
@@ -64,72 +65,7 @@ void port_snapshot_pre(void)
    g_pre_frame_count = frame_count + 1;   /* draw_frame increments first */
 }
 
-static void capture_pose(game_snapshot *s, const Tplayer *p)
-{
-   /* mirrors draw_frame() (src/main.c, player section) */
-   int p_im;
-   BITMAP *cf;
-   int oy, ox = 0;
-
-   p_im = 6;
-   if (!p->status) p_im = 1;
-   if (p->status == 3 && p->sy > 3.0) p_im = 7;
-   if (p->status == 2 && p->sy > 3.0) p_im = 7;
-   if (p->status == 1 && p->sy < -3.0) p_im = 5;
-   if (!p->status) { if (ABS(p->sx) < 0.02) p_im = 0; }
-   if (p_im >= 5 && p_im <= 7 && ABS(p->sx) < 0.01) p_im = 8;
-
-   s->rotating = 0;
-   s->pose_flip = 0;
-   s->pose_bmp = 0;
-   cf = custom.frame[0];
-   if (!cf) {
-      s->pose_bmp = -1;
-      return;
-   }
-   oy = 1 - cf->h;
-   if (!p_im) {
-      if (p->edge) {
-         p_im = (logic_count & 8) ? 13 : 14;
-         cf = custom.frame[p_im];
-         s->pose_bmp = p_im;
-         if (p->edge == 2) {
-            s->pose_flip = 1;
-            s->pose_ox = -cf->w + 11;
-         } else {
-            s->pose_ox = -11;
-         }
-         s->pose_oy = oy;
-      } else {
-         int idx = 0;
-         /* historical control flow, including its dangling else: frame 10
-          * is never selected */
-         if (map.offset > 200 && p->y > 400.0) idx = 11;
-         else if (logic_count <= 11) idx = 9;
-         cf = custom.frame[idx];
-         s->pose_bmp = idx;
-         ox = -(cf->w / 2);
-         s->pose_ox = ox;
-         s->pose_oy = oy;
-         s->pose_flip = !(p->sx > 0.0);
-      }
-   } else if (p->rotate) {
-      cf = custom.frame[12];
-      s->pose_bmp = 12;
-      s->rotating = 1;
-      s->pose_ox = -(cf->w / 2);
-      s->pose_oy = -8 - custom.frame[0]->h;
-   } else {
-      int idx = p_im + p->frame;
-      cf = custom.frame[idx];
-      s->pose_bmp = idx;
-      s->pose_ox = -(cf->w / 2);
-      s->pose_oy = oy;
-      s->pose_flip = !(p->sx > 0.0);
-   }
-}
-
-void port_snapshot_post(void)
+void port_snapshot_post(PlayerPose pose)
 {
    static game_snapshot s;
    const Tplayer *p = ply[player_id];
@@ -163,7 +99,11 @@ void port_snapshot_post(void)
    s.psy = p->sy;
    s.angle = p->angle;
    s.dead = p->dead;
-   capture_pose(&s, p);
+   s.pose_bmp = pose.image;
+   s.pose_flip = pose.flip;
+   s.pose_ox = pose.ox;
+   s.pose_oy = pose.oy;
+   s.rotating = pose.rotating;
 
    for (i = 0; i < SNAP_PARTICLES; i++) {
       s.stars[i].x = stars[i].x;

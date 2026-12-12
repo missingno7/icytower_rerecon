@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)   # 3.22: the Android SDK's CMake
-project(IcyTowerPortable C)
+project(IcyTowerPortable VERSION 1.1 LANGUAGES C)
 
 # Portable SDL3 source port of the frozen Icy Tower 1.5.1 reconstruction.
 # See docs/port/ARCHITECTURE.md.  The historical matching toolchain under
@@ -92,12 +92,6 @@ foreach(u ${GAME_UNITS})
   list(APPEND GAME_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/${u}.c)
 endforeach()
 file(GLOB PORT_GAME_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/port/game/*.c)
-set(ITOWER_GAME_EXISTS TRUE)
-foreach(f ${GAME_SOURCES})
-  if(NOT EXISTS ${f})
-    set(ITOWER_GAME_EXISTS FALSE)
-  endif()
-endforeach()
 if(PORT_GAME_SOURCES)
   if(ANDROID)
     # SDLActivity loads the game as libmain.so (SDL_main)
@@ -127,6 +121,7 @@ if(ITOWER_BUILD_TESTS)
       ${CMAKE_CURRENT_SOURCE_DIR}/compat/allegro4-sdl3/src
       ${CMAKE_CURRENT_SOURCE_DIR}/tests/port)
   endforeach()
+  target_include_directories(test_pose PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
   file(GLOB GOLDEN_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/port/golden/*.c)
   list(FILTER GOLDEN_SOURCES EXCLUDE REGEX "main_allegro\.c$")
   add_executable(a4_golden_compat ${GOLDEN_SOURCES})
