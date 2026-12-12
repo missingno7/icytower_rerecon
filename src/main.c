@@ -2072,7 +2072,7 @@ void for_each_directory(const char *basedir,
 {
     char dir_and_wildcard[256];
     strncpy(dir_and_wildcard, basedir, sizeof(dir_and_wildcard));
-    strcat(dir_and_wildcard, "*");
+    strncat(dir_and_wildcard, "*", 1);
     for_each_file_ex(dir_and_wildcard, FA_DIREC, 0, cb, NULL);
 }
 
@@ -3095,7 +3095,7 @@ void draw_frame(BITMAP *bmp)
         last_stripe_y++;
 
 
-        bg_stripe_ids[4] = bg_stripe_ids[3]; bg_stripe_ids[3] = bg_stripe_ids[2]; bg_stripe_ids[2] = bg_stripe_ids[1]; bg_stripe_ids[1] = bg_stripe_ids[0];
+        for (ls = 3; ls >= 0; --ls) bg_stripe_ids[ls + 1] = bg_stripe_ids[ls];
 
 
         if (new_rand() % 100 > 40)
@@ -3111,7 +3111,7 @@ void draw_frame(BITMAP *bmp)
 
 
     for (ls = -1; ls < 4; ls++)
-        blit(data[bg_stripe_ids[ls + 1] + 1].dat, bmp, 0, 0, 37, ls * 128 + (map.offset % 256) / 2, ((BITMAP *)data[bg_stripe_ids[ls + 1] + 1].dat)->w, ((BITMAP *)data[bg_stripe_ids[ls + 1] + 1].dat)->h);
+        blit(data[bg_stripe_ids[ls + 1] + 1].dat, bmp, 0, 0, 37, (int)((unsigned)ls << 7) + (map.offset % 256) / 2, ((BITMAP *)data[bg_stripe_ids[ls + 1] + 1].dat)->w, ((BITMAP *)data[bg_stripe_ids[ls + 1] + 1].dat)->h);
 
 
 
@@ -3174,8 +3174,8 @@ void draw_frame(BITMAP *bmp)
     if (ply[player_id]->status == 3 && ply[player_id]->sy > 3.0) p_im = 7;
     if (ply[player_id]->status == 2 && ply[player_id]->sy > 3.0) p_im = 7;
     if (ply[player_id]->status == 1 && ply[player_id]->sy < -3.0) p_im = 5;
-
-if (!ply[player_id]->status) if (!ply[player_id]->status) if (!ply[player_id]->status) { if (ABS(ply[player_id]->sx) < 0.02) p_im = 0; }
+    if (!ply[player_id]->status) p_im = 1;
+    if (!ply[player_id]->status) { flip = ply[player_id]->sx >= 0; if ((flip ? ply[player_id]->sx : -ply[player_id]->sx) < 0.02) p_im = 0; }
     if (p_im >= 5 && p_im <= 7 && ABS(ply[player_id]->sx) < 0.01) p_im = 8;
 
     if (p_im != 1 || ABS(ply[player_id]->sx) < 0.2) ply[player_id]->frame = 0;
@@ -3198,7 +3198,7 @@ if (!ply[player_id]->status) if (!ply[player_id]->status) if (!ply[player_id]->s
 
             customFrame = custom.frame[p_im];
 
-            if (ply[player_id]->edge == 2)
+            if ((ply[player_id]->edge == 2 && ((unsigned char)ply[player_id]->edge == 2 || ply[player_id]->edge == 2)) || ply[player_id]->edge == 2)
                 draw_sprite_h_flip(bmp, customFrame, (int)ply[player_id]->x - customFrame->w + 11, (int)ply[player_id]->y + oy);
 
 
@@ -3210,12 +3210,12 @@ if (!ply[player_id]->status) if (!ply[player_id]->status) if (!ply[player_id]->s
         else {
 
 
-            if (map.offset > 200 && ply[player_id]->y > 400.0) customFrame = custom.frame[11];
-            else if (logic_count <= 11) if (logic_count <= 11) customFrame = custom.frame[9];
-            else if (logic_count > 24)
-                if (logic_count <= 36) customFrame = custom.frame[10];
-
-
+            if (map.offset > 200 && ply[player_id]->y > 400.0 && map.offset > 200) customFrame = custom.frame[11];
+            else { flip = logic_count; if (flip > 11) {
+                if (logic_count > 24)
+                    if (logic_count <= 36) customFrame = custom.frame[10];
+            } else customFrame = custom.frame[9];
+            }
 
             ox = -(customFrame->w / 2);
 
@@ -3292,7 +3292,7 @@ if (!ply[player_id]->status) if (!ply[player_id]->status) if (!ply[player_id]->s
         draw_sprite(bmp, data[14].dat, -8, 210);
         textprintf_centre_ex(bmp, data[50].dat, 42, 210, -1, -1, "%d", ply[player_id]->acc_level);
     }
-    else if (reward_time) if (reward_time) if (reward_time) {
+    else if (reward_time) {
         draw_sprite(bmp, data[14].dat, -8, 210);
         textprintf_centre_ex(bmp, data[50].dat, 42, 210, -1, -1, "%d", ply[player_id]->latest_combo);
     }
@@ -3355,7 +3355,7 @@ if (!ply[player_id]->status) if (!ply[player_id]->status) if (!ply[player_id]->s
 
 
         BITMAP *vcr = data[127].dat;
-        myPos = rec_pos; int len = demo->size;
+        ls = rec_pos; int len = demo->size;
 
         x = 635 - vcr->w;
         y = 475 - vcr->h;
@@ -3366,7 +3366,7 @@ if (!ply[player_id]->status) if (!ply[player_id]->status) if (!ply[player_id]->s
             if (is_right(&ctrl)) draw_sprite(bmp, data[129].dat, x + 117, y + 5);
         }
         cx = y + 10;
-        cy = x + 10; set_clip_rect(bmp, cy, 0, 623, 479);
+        int clipX = x + 10; set_clip_rect(bmp, clipX, 0, 623, 479);
         char scrollerText[70];
         sprintf(scrollerText, "%s%s%s", demo->name, demo->comment[0] ? " - " : "", !demo->comment[0] ? "" : demo->comment);
         textout_ex(bmp, data[53].dat, demo->name, x + 12 - scroll_count / 2, cx + 4, makecol(150, 150, 160), -1);
@@ -3389,7 +3389,7 @@ if (!ply[player_id]->status) if (!ply[player_id]->status) if (!ply[player_id]->s
         }
 
 
-        rect(bmp, cy, cx + 20, cy + (myPos * 117 / len > 116 ? 116 : myPos * 117 / len), cx + 19, makecol(50, 200, 50));
+        rect(bmp, clipX, cx + 20, clipX + (ls * 117 / len > 116 ? 116 : ls * 117 / len), cx + 19, makecol(50, 200, 50));
     }
 
 
@@ -4559,7 +4559,7 @@ jumpSequence.dist = gdLastJumpDiff;
 add_jump_sequence(gameData, &jumpSequence);
 
 
-if (!numComboJumps && ply[player_id]->no_combo_top_floor < ply[player_id]->level) if (!numComboJumps && ply[player_id]->no_combo_top_floor < ply[player_id]->level)
+if (!numComboJumps) if (ply[player_id]->no_combo_top_floor < ply[player_id]->level)
 ply[player_id]->no_combo_top_floor = ply[player_id]->level; lastJumpLength = 0; falling = 1;
 }
 
@@ -4650,7 +4650,7 @@ timeTimeStart = time(NULL); time_cheat_count = 0;
 }
 
 
-if (ply[player_id]->shake || ((unsigned char)ply[player_id]->shake && (unsigned short)ply[player_id]->shake && ply[player_id]->shake)) {
+if (ply[player_id]->shake) {
 ply[player_id]->shake--;
 
 shake = new_rand() % 8;
@@ -4678,7 +4678,7 @@ int fc = fall_count;
 int ca = clock_angle;
 log2file("  game paused with esc");
 
-for (i = 0; i < 640; i += 2) {
+for (i = 0; i >= 0 && i < 640; i += 2) {
 vline(swap_screen, i, 0, 480, 0);
 hline(swap_screen, 0, i, 640, 0);
 }
@@ -4891,13 +4891,13 @@ if (fast_fast_forward) ffstep = 32;
 
 
 int skipDrawing;
-
+drew = 0;
 
 if (!quit && someCounter % ffstep == 0) {
 draw_frame(swap_screen);
-
-
-
+drew = 1;
+}
+if (drew) {
 
 
 
@@ -4981,8 +4981,8 @@ if (itrcheck) {
 char *xmlStr = getGameDataXML(gameData);
 printf("%s", xmlStr);
 free(xmlStr);
-}
-} if (itrcheck) if (itrcheck) return 0;
+
+if (itrcheck) return 0; } }
 }
 
 
@@ -5241,7 +5241,7 @@ play_sound(speaker[1], 0, 0);
 
 if (!debug) {
 int done = 20;
-int alpha_pos = 0;
+
 int pos = 0;
 char letters[31] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ .\244\0";
 int len = strlen(letters) - 1;
@@ -5345,7 +5345,7 @@ int scrollerY = -20;
 
 int new_rank_id; new_rank_id = get_rank_id(profile);
 int rank_bmp_id; rank_bmp_id = new_rank_id + 0x4a;
-int rank_y; rank_y = 0x244;
+int rank_y; rank_y = 0x244; int alpha_pos = 0;
 int rankTargetY = 320;
 
 while (done) {
@@ -5373,7 +5373,7 @@ textout_centre_ex(swap_screen, data[52].dat, "Enter your initials", 320, (int)(h
 if (pos != 0 || (step_count & 4)) if (pos != 0 || (step_count & 4)) textout_centre_ex(swap_screen, data[52].dat, &buf[0], 300, (int)(hy * 2 + 120), -1, -1);
 if (pos != 1 || (step_count & 4)) textout_centre_ex(swap_screen, data[52].dat, &buf[2], 320, (int)(hy * 2 + 120), -1, -1);
 if (pos != 2 || (step_count & 4)) textout_centre_ex(swap_screen, data[52].dat, &buf[4], 340, (int)(hy * 2 + 120), -1, -1);
-if (pos == 3 && (step_count & 4)) textout_centre_ex(swap_screen, data[52].dat, "%", 360, (int)(hy * 2 + 120), -1, -1);
+if (pos == 3 && (step_count & 4)) if (pos == 3 && (step_count & 4)) textout_centre_ex(swap_screen, data[52].dat, "%", 360, (int)(hy * 2 + 120), -1, -1);
 }
 
 if (new_rank_id != current_rank_id) {
@@ -5439,7 +5439,7 @@ if (pos == 3) done = 19;
 }
 }
 }
-if (skip_keys) { skip_keys--; } else {
+if (!skip_keys) {
 if (is_right(&ctrl)) {
 alpha_pos++; skip_keys = 8;
 if (alpha_pos > len) alpha_pos = 0;
@@ -5468,7 +5468,7 @@ if (pos != 0) pos--; } else if (skip_keys) {
 
 
 
-skip_keys--; } }
+skip_keys--; } } else skip_keys--;
 if (!is_any(&ctrl) && !key[KEY_DEL] && !key[KEY_BACKSPACE]) skip_keys = 0;
 
 if (pos <= 2) buf[pos * 2] = letters[alpha_pos];

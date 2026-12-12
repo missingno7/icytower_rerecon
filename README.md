@@ -1,9 +1,12 @@
 # Icy Tower 1.5.1 — minimal matching reconstruction
 
-25 historical game translation units. **Migration baseline: 211 FUNCTION_MATCH,
-41 DIFFER, 1 CODEGEN_SIMILAR.** The ordinary source link closes, but this remains
-an incomplete reconstruction. No playable-game, OBJECT_MATCH, CU_MATCH or
-whole-executable claim is made. Current accepted state lives in `recovery.json`.
+All **253 game functions** have strict `FUNCTION_MATCH` status. All 25 historical
+game units match their complete `.text` contributions after relocation resolution.
+The ordinary source link closes. [FREEZE.md](FREEZE.md) describes the evidence
+and its limits. [recovery.json](recovery.json) records the current accepted state.
+
+The migration baseline was 211 FUNCTION_MATCH, 41 DIFFER and 1 CODEGEN_SIMILAR.
+Object, compilation unit, whole-executable and runtime identity remain unproven.
 
 The workflow is **evidence → scratch search → strict acceptance**.
 `../icytower_recon` is read-only cold storage. Normal work does not depend on it.

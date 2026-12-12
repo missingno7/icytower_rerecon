@@ -163,6 +163,58 @@
         "Using unsigned int for the nextpos recurrence preserves the target bytes while restoring the already exact handle_menu peer in the same translation unit."
       ],
       "observation": "COMPILER-STEERED, source provenance uncertain. Prior explicit accumulators were sunk after the loop exit test; indexed forms selected a zero-based accumulator and recomputed +h. The separate next-row recurrence plus shared current-row product recovers all28 meaningful blocks, registers and increment-before-exit placement. The redundant Boolean cast is removed after branch prediction but raises normal-row bullet probability50% to75%. Its 256-color sprite block rises from frequency994 to1491, ahead of the return and four other cold sprite traces at1400. All28 blocks then occupy target order and all1118 bytes match. A signed nextpos form disturbed one protected handle_menu block; the unsigned recurrence preserves both functions, and game-menu now has a complete text contribution match. These are compiler estimates, not measured execution counts. Whole-TU search round48 and strict promotion establish exact bytes, clean repeatability, exact-peer and established storage preservation, ordinary source link closure and tests. Diagnostic-only probability probes informed the search; no compiler flags, headers or protected peer bodies changed. The extra recurrence, temporary and redundant guard are compiler-state witnesses, not evidence of historical source spelling."
+    },
+    {
+      "source": "src/main.c",
+      "function": "play",
+      "kind": "compiler-steered",
+      "body_sha256": "c16267531851fe3f60115276b4995823d5353f3a3fe51f4c9b47dac4f27c6fb7",
+      "measured": {
+        "status": "FUNCTION_MATCH",
+        "original_size": 17420
+      },
+      "steering": [
+        "The doubled recording guard at original line 3473 and repeated debug check at 5002 affect early compiler state. The earlier reconstruction used the recording guard to protect do_replay_menu in this unit.",
+        "Repeated height checks at 3721-3728 change early profile estimates for scrolling. The second test at each height sees the same player value.",
+        "The exit overlay loop at 4122 tests i >= 0 in addition to i < 640. Its induction variable starts at zero and advances by two.",
+        "The initial and final cursor conditions at 4814 and 4817 each appear twice. These checks and the loop bound affect SSA name reuse and operand order after loop header copying. The generated code has no extra tests.",
+        "The alpha_pos declaration follows rank_y to recover the order of the initial stores. The key delay branch handles zero first. These source choices do not establish original declaration or branch order."
+      ],
+      "observation": "COMPILER-STEERED, source provenance uncertain. The DWARF local drew now separates drawing from presentation. The itrcheck return is inside the XML output path. Redundant conditions at 4003 and 4094 were removed. Round 156 reached two different bytes at +0x101c and +0x1022 in the particle loop comparison. Round 157 and strict promotion matched all 17420 bytes under the existing relocation and direct-target checks, preserved the previous exact set and storage, reproduced the output and closed the ordinary link. Original line numbers refer to the oracle."
+    },
+    {
+      "source": "src/main.c",
+      "function": "draw_frame",
+      "kind": "compiler-steered",
+      "body_sha256": "a8e11c1594fb1ce429e39b5b491a3d4b3990a72abdd9e4aba0fbb8197c49f485",
+      "measured": {
+        "status": "FUNCTION_MATCH",
+        "original_size": 8518
+      },
+      "steering": [
+        "The stripe-copy loop indexes the source from 3 down to 0 at original line 2514. Using the destination from 4 down to 1 produced the same draw_frame bytes in round 158 but disturbed play and do_replay_menu. The unsigned shift and signed conversion at 2530 keep the target evaluation order when ls starts at -1.",
+        "Reasserting p_im = 1 for zero status after the three vertical tests preserves five frame clears. Giving the idle sign comparison an int result in flip allows sx to stay live without sharing the sign comparison with the walking test.",
+        "The edge comparison at 2617 repeats edge == 2 around a narrower comparison. The full-width equality is still decisive. The repeated offset test at 2629 observes the same nonvolatile value. These tests influence the ordering of infrequent sprite paths.",
+        "The first timer comparison uses one read in flip. The later thresholds read the volatile counter separately. A single reward_time check at 2711 recovers the original late block order.",
+        "Using ls for replay position and a separate clipX local for the clip rectangle restores both spill offsets. These variable choices and redundant checks are compiler steering, with uncertain source provenance."
+      ],
+      "observation": "COMPILER-STEERED. The previous equivalence body read the volatile timer twice at the first threshold, causing an else to bind to the wrong if. Round 155 repaired it. Rounds 156 and 157 separated x87 reuse from the missing frame clear. Round 158 matched the function but lost two peers. Strict promotion of round 159 matched all 8518 bytes with the timer repair, preserved the prior 252 exact functions and storage, reproduced the output and closed the ordinary link. Original line numbers refer to the oracle."
+    },
+    {
+      "source": "src/main.c",
+      "function": "for_each_directory",
+      "kind": "compiler-steered",
+      "body_sha256": "07c2f2734e9b24272cd81584ec71149a97e7240ce665bc910e38fe189124103e",
+      "measured": {
+        "status": "FUNCTION_MATCH",
+        "original_size": 109,
+        "candidate_offset": 25184,
+        "whole_text_equal": true
+      },
+      "steering": [
+        "The wildcard is appended with strncat and a count of one. The argument limits the source characters copied. It does not check the remaining capacity of the historical buffer."
+      ],
+      "observation": "COMPILER-STEERED. The previous strcat form and the one-character strncat form produce identical instructions for the helper. They differ in the external calls seen by GCC before expansion. Moving definitions alone did not change the order. The strncat form places the helper after startGameMusic and restores all eight displaced offsets. The complete 64834-byte main.c text contribution matches after resolving relocations, including inter-function padding. Source provenance remains uncertain."
     }
   ],
   "source_selection": {

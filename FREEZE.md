@@ -1,40 +1,75 @@
-# Frozen reconstruction state (2026-09-28)
+# Historical reconstruction status (2026-12-12)
 
-This file records what the reconstruction proves, what it only demonstrates, and what is still
-different, so that a later correction can start from facts. The oracle (the original
-`icytower15.exe`) is verifier-only and is never executed.
+All **253 game functions** have strict `FUNCTION_MATCH` records in
+[recovery.json](recovery.json). All **25 historical units** match their full
+`.text` contributions after resolving relocations, including function order
+and padding. The ordinary source link closes. No current match depends on an
+equivalence certificate.
 
-## Code: 253 game functions in 25 historical units
+These results cover the game functions and their code sections. Full object
+files, compilation units, vendor code, the executable and runtime identity
+remain outside that proof. The verifier reads the original executable as data
+and never runs it.
 
-| status | count | meaning |
-|---|---|---|
-| FUNCTION_MATCH | 251 | byte-identical to the original after relocation masking; whole `.text` contribution equal in 24 of 25 units |
-| EQUIVALENT | 2 | `play`, `draw_frame`: not byte-exact; behaviour verified by lockstep simulation and by runtime replay; published 2026-09-28 through `promote.py --equivalent` |
+## Strict recovery of play
 
-`recovery.json` records both as EQUIVALENT with the certificate summaries; `src/main.c` carries the
-faithful bodies. Bodies and certificates:
+Round 157 in [the play history](experiments/game-main/play.jsonl) produced a
+strict match for all 17,420 bytes of `play`. The promotion gate rebuilt it twice
+and preserved the 251 prior exact functions and established storage. A full
+`verify.py --all --refresh` reproduced 252 matches at this step. The old `play.json`
+certificate is historical and no longer supplies the claim for this function.
 
-| function | body | certificate | identical line-table lines | instructions (ours / original) | simulation |
-|---|---|---|---|---|---|
-| play | `candidates/rootcause37/play_linefaithful_v21.c` (round 155) | `evidence/equivalence/play.json` | 672 of 710 | 3687 / 3685 | 616 states, 5118 pairs, 0 divergences, 0 unverified instructions, all 251 exact peers preserved |
-| draw_frame | `candidates/rootcause37/linefaithful_n2.c` | `evidence/equivalence/draw_frame.json` | 137 of 151 | 1926 / 1927 | 184 states, 2819 pairs, 14 divergences at lines 2530 (stripe offset order) and 2594-2636 (idle-pose x87 forms and the p_im/customFrame copies), covered by symbolic x87 replay |
+The debug information names a local `drew`. The earlier body declared it
+without using it. Separating
+drawing from presentation with that flag recovered the control flow and stack
+layout. Moving the replay-check return inside the XML path, handling the zero
+key delay first, and placing `alpha_pos` after `rank_y` recovered the remaining
+layout and initialization order. Round 156 still reversed a comparison at
+`+0x101c` and `+0x1022`. A lower bound in the exit overlay loop and a repeated
+cursor check changed GCC's choice of comparison operands. The compiler removed
+both redundant tests. [The provenance record](evidence/observations.json)
+lists the steering constructs. The exact output does not establish the
+historical spelling of the C.
 
-What differs in `play` (all layout, no missing or extra operation): the order of cold traces after
-the epilogue, four jump polarities, three alignment nops, the PHI-copy order of two initialisations,
-and the inlined helper's line numbers. What differs in `draw_frame`: the x87 comparison form on the
-idle path (`fucom`+`fstp` vs `fucompp`+`sahf`), where `p_im = 1` is materialised, register choice in
-the inlined sprite bodies, the evaluation order of the stripe offset (line 2530) and the cx/cy
-spill-slot order. Sections 6-13 of `build/rootcause37/RESULTS.md` (ignored, regenerable) hold the
-full residue analysis; the tracked experiment log is `experiments/game-main/play.jsonl` and
-`draw_frame.jsonl`, rounds 147-154.
+## Strict recovery of draw_frame
 
-The previous canonical bodies of `play` and `draw_frame` carried real semantic gaps (results-loop
-form, scroller update, key cascade, sprite placement); they were replaced by the faithful frames on
-2026-09-28, so the ordinary source link of the canonical tree now produces the verified runnable
-(`build/faithful/icytower-faithful.exe` was its scratch precursor: plays normally, original replays
-do not desync, user test 2026-09-28). Note: draw_frame's declarations shift play's DECL_UIDs, and
-play's gimplification temporaries shift do_replay_menu's; v21 adds one code-neutral doubled guard
-(line 3473) purely to keep do_replay_menu byte-exact next to draw_frame N2.
+The earlier body tested the volatile `logic_count <= 11` twice. C bound the
+following `else` to the inner test. With a stable count from 25 through 36,
+the outer condition skipped the path to `custom.frame[10]`. Round 155 restored
+one read per decision and expressed the four background stripe copies as a
+descending loop to preserve the following function's code generation.
+
+[The draw_frame history](experiments/game-main/draw_frame.jsonl) records
+the remaining steps. Reasserting the standing pose after the vertical checks
+and using the integer local `flip` for the sign of horizontal velocity kept
+the x87 value live across the two comparisons and recovered all five frame
+resets. A single reward check, the edge and offset guards, and a separate
+clip coordinate recovered the sprite order and stack offsets.
+
+Round 158 matched all 8,518 function bytes but changed `play` and
+`do_replay_menu`. Round 159 used the source index for the descending
+stripe copies. That recovered both neighbors and passed the strict
+gate. The [intermediate timer certificate](evidence/equivalence/draw_frame_timer.json)
+belongs to round 155 only. The strict result supersedes it.
+
+Run `python tools/check_frame_paths.py` for an independent check of the signed
+timer branches, loads and common sprite width read. It also checks the multiset
+of resolved absolute data operands for both functions (720 in `play`, 234 in
+`draw_frame`). To reproduce the old failure, pass
+`--body experiments/bodies/9fb155ef6d8cd6847c038859ceaad34d490c2e9b51ff4f54d0803913ef4bdd89.c`.
+The previous body has an extra timer read. This diagnostic grants no match credit.
+
+## Whole text of main.c
+
+All 82 functions matched individually while eight landed at incorrect relative
+offsets. Moving definitions alone left the order unchanged. In
+[`for_each_directory`](experiments/game-main/for_each_directory.jsonl), appending
+the single wildcard character with `strncat` changed the call graph seen by
+GCC before expansion. The helper retained its 109 bytes and moved from offset
+24,256 to 25,184 after `startGameMusic`. All 64,834 bytes of the unit's text
+then matched with zero unresolved text relocations. The count of one limits
+the characters appended from the source string. The historical function still
+assumes the directory and wildcard fit its buffer.
 
 ## Data
 
@@ -51,27 +86,14 @@ units; 262 function declaration lines agree), plus logg (18 functions verified) 
 have not been compared against the original. Import differences: WS2_32 vs WSOCK32, regenerated
 libpng3 import library.
 
-## Runtime
+## Runtime and prior equivalence evidence
 
-Every rebuilt executable crashed before the main menu until the `gFLDADMutex` initializer was
-restored (pthreads-win32 `pthread_mutex_unlock` on a NULL mutex). After that fix the faithful build
-plays and replays correctly on the user's machine.
+The September 2026 runtime test followed the repair of the
+`gFLDADMutex` initializer and covered an earlier build. This strict recovery
+used static comparison and the diagnostic link. Neither executable was run.
 
-## Equivalence tier (gate extension, approved and applied 2026-09-28)
-
-`tools/equivalence/` holds the tracked simulator (`bisim.py`), the listing/comparison helpers
-(`objfun.py`) and the certifier (`certify.py`). The gate extension:
-
-- `verify.py`: `carry_equivalence` keeps an EQUIVALENT record across `--all --refresh` only while
-  the accepted body hash is unchanged and the fresh proof is DIFFER; a fresh FUNCTION_MATCH upgrades
-  it; anything else is refused. The equivalence tools join the proof context.
-- `promote.py --equivalent CERT.json`: publishes a DIFFER body only when the certificate binds to
-  the fresh candidate body hash, names the lockstep simulation, and reports no exact peer changed;
-  all other protections (exact peers, data/BSS owners, reproducibility, ordinary link, tests) stay.
-  The record is EQUIVALENT with the certificate's summary; it never grants FUNCTION_MATCH.
-- Publication order used: `draw_frame` (N2) first, then `play` (v21) certified on the published TU.
-  `tests/test_equivalence.py` covers carry-over and certificate binding; `tools/test.py` 57 OK,
-  `tools/audit.py` 251 FUNCTION_MATCH + 2 EQUIVALENT, `verify.py --all` reproduces the state.
-
-Correcting later: a strict promotion of a byte-exact body for either function replaces the
-EQUIVALENT record through the ordinary gate.
+The earlier `EQUIVALENT` tier and the certificates in `evidence/equivalence/`
+remain available for historical analysis. The initial certificates for
+`draw_frame` and `play` were published on 2026-09-28. The ordinary strict
+gate replaced both records. See `tools/equivalence/` for the simulator and
+`tests/test_equivalence.py` for the carry-over and certificate checks.
