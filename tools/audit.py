@@ -1,11 +1,21 @@
 """Measure canonical footprint and check migration/storage boundaries."""
-import argparse, collections, json
+import argparse, collections, json, os
 from pathlib import Path
 from common import ROOT, BUILD, identity, read_json, write_json
 
 def canonical_files():
     ignored={'build','.git','candidates','__pycache__','.pytest_cache'}
-    return [p for p in ROOT.rglob('*') if p.is_file() and not any(part in ignored for part in p.relative_to(ROOT).parts) and p.suffix!='.pyc']
+    # Local input trees and Android build caches are outside the source inventory.
+    local={'assets', 'toolchain/tdm-gcc-4.4.1-tdm-2', 'android/.gradle', 'android/app/.cxx'}
+    files=[]
+    for base,dirs,names in os.walk(ROOT):
+        rel=Path(base).relative_to(ROOT)
+        dirs[:]=[d for d in dirs if d not in ignored and (rel/d).as_posix() not in local]
+        for name in names:
+            if name in ignored or name.endswith('.pyc') or (rel/name).as_posix()=='android/local.properties':
+                continue
+            files.append(Path(base)/name)
+    return files
 
 def measure():
     files=canonical_files();groups={}

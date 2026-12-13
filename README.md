@@ -1,4 +1,41 @@
-# Icy Tower 1.5.1 — minimal matching reconstruction
+# Icy Tower 1.5.1
+
+This repository contains the [SDL3 port](#sdl3-port-v11) and the
+[historical reconstruction](#historical-reconstruction). The matching verifier
+checks the 25 original units in `src/` and their headers in `include/`.
+CMake builds the port with adaptations in `port/src/` and `port/include/`.
+
+## SDL3 port v1.1
+
+The port runs the reconstructed game with SDL3, a fixed 50 Hz simulation,
+optional interpolation, widescreen rendering and gamepad or touch input.
+
+**You need your own Icy Tower 1.5 installation.** No original executable or game data is
+included. Place the port alongside the installation's `data/` and `characters/` folders,
+or use `--data`. Profiles and saves go to a per-user folder.
+
+- [Installation and controls](packaging/README.txt)
+- [Build, settings and command-line options](PORT.md)
+- [Android setup](docs/port/ANDROID.md)
+- [What's changed in v1.1](packaging/NOTES.md)
+- [Tests and replay checks](docs/port/TESTING.md)
+
+### Build the port
+
+With CMake, Ninja, a C compiler and Python 3.10+ installed, run from the repository root
+
+```sh
+python tools/port/build.py
+build/port/release/icytower --data "path/to/Icy Tower 1.5"
+```
+
+On Windows the build produces `icytower.exe`. The distributable ZIP names it
+`icytower-port.exe` so it can coexist with the original.
+
+See [provenance and scope](docs/port/BASELINE.md) for how the port is tested
+against the reconstructed source build.
+
+## Historical reconstruction
 
 All **253 game functions** have strict `FUNCTION_MATCH` status. All 25 historical
 game units match their complete `.text` contributions after relocation resolution.
@@ -9,22 +46,22 @@ The migration baseline was 211 FUNCTION_MATCH, 41 DIFFER and 1 CODEGEN_SIMILAR.
 Object, compilation unit, whole-executable and runtime identity remain unproven.
 
 The workflow is **evidence → scratch search → strict acceptance**.
-`../icytower_recon` is read-only cold storage. Normal work does not depend on it.
 
 ## Setup and reproduce
 
 Use Windows and Python 3.10+ with its standard library, from this directory:
 
 ```powershell
-python tools/bootstrap.py --archive ..\icytower_recon
+python tools/bootstrap.py
 python tools/verify.py --all
 python tools/test.py
 python tools/audit.py
 ```
 
-Setup copies only hash-locked C tools, the analysis tool and the user-supplied
-oracle into ignored `build/local/`. Alternatively, supply `--toolchain-dir PATH
---analysis-dir PATH --fixture PATH` without the archive. See
+Setup copies the hash-locked tools and user-supplied oracle into ignored
+`build/local/`. It reads local inputs from `toolchain/tdm-gcc-4.4.1-tdm-2/`
+and `assets/` by default. To specify other locations, supply `--toolchain-dir PATH
+--analysis-dir PATH --fixture PATH`. See
 [toolchain/README.md](toolchain/README.md) for identities and required files.
 No executable, runtime DLL, game asset, generated object or library is tracked.
 
@@ -207,4 +244,4 @@ Keep those qualifications in the provenance record to preserve pinned C files.
 
 [AGENTS.md](AGENTS.md) is the short working contract.
 [MIGRATION.md](MIGRATION.md) contains the inventory, provenance and final audit.
-Old path references in unchanged C comments refer to the cold-storage archive.
+Old path references in unchanged C comments refer to the retired archive.
