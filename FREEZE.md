@@ -11,6 +11,9 @@ files, compilation units, vendor code, the executable and runtime identity
 remain outside that proof. The verifier reads the original executable as data
 and never runs it.
 
+[Diagnosing the last few mismatches](MATCHING.md) explains how to reproduce
+the timer failure and apply the same checks to other projects.
+
 ## Strict recovery of play
 
 Round 157 in [the play history](experiments/game-main/play.jsonl) produced a

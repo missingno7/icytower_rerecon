@@ -22,8 +22,9 @@ source. Exact peers and established data/BSS ownership cannot regress. The gate
 also requires repeatable clean emission, ordinary source link closure, tests and
 stable inputs. Masked/effective equality never grants FUNCTION_MATCH. The equivalence tier (FREEZE.md;
 promote.py --equivalent with a tools/equivalence certificate) records a non-exact body as
-EQUIVALENT, never as a match; play and draw_frame are frozen there. All current claims are
-function-level; object/CU/executable/runtime recovery remains incomplete.
+EQUIVALENT, never as a match. Strict matches superseded both historical
+certificates for play and draw_frame. All game functions and all 25 game
+text contributions match. Object/CU/executable/runtime recovery remains incomplete.
 
 Do not mutate canonical src/ or include/ to experiment. Header or cross-TU changes
 need a reviewed gate extension. Source/header identities are pinned in recovery.json;

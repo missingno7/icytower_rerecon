@@ -40,6 +40,10 @@ import-library identities have remaining limitations described in
 
 ## Work on a function
 
+See [Diagnosing the last few mismatches](MATCHING.md) for a reproducible
+negative control, branch and lifetime checks, and examples where identical
+function bytes produced different results elsewhere in the unit.
+
 ```powershell
 python tools/context.py create_profile
 python tools/context.py create_profile --locals
@@ -193,7 +197,13 @@ bytes; no line-ending normalization changes pinned inputs on checkout.
 
 ## Compiler-steered matches
 
-The goal is a 1:1 matching decompilation. Proving the original C spelling is not required. Some accepted bodies contain code-free *steering* constructs, such as dead guards that later passes delete. At GCC 4.4.1's profile pass they change only branch predictions, and so block layout. Each such function has a `"kind": "compiler-steered"` entry in `evidence/observations.json`, which `context.py` shows as `provenance_observations`. That entry names every steering construct and the mechanism. For these functions the bytes are proven exact, but the source provenance is uncertain. A more natural body reaching the same compiler state may replace one later. The exact-peer gate forbids re-spelling an exact body, so markers live in that file, not in C comments.
+The strict gate proves emitted bytes. Several source forms can produce them.
+Some accepted bodies use redundant guards that disappear during optimization.
+Other choices affect operand order, neighboring functions or placement.
+[The provenance records](evidence/observations.json) label these choices
+`compiler-steered`. Use `context.py` to see the observations for a function.
+The precise historical source and compiler mechanism can remain uncertain.
+Keep those qualifications in the provenance record to preserve pinned C files.
 
 [AGENTS.md](AGENTS.md) is the short working contract.
 [MIGRATION.md](MIGRATION.md) contains the inventory, provenance and final audit.
